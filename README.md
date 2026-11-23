@@ -52,6 +52,16 @@ The system aims to identify students' technical skills, analyze skill gaps, matc
 
 Supabase-related SQL and Playwright configuration files are present in the repository. Their implementation and testing status should be verified before describing them as completed functionality.
 
+
+## 📸 Application Screenshots
+
+### Student Registration Page
+
+The student registration interface of Smart CareerPath, developed using React and Vite.
+
+![Smart CareerPath Student Registration](docs/screenshots/smart-careerpath-registration.png)
+
+
 ## 📁 Repository Structure
 
 - `src/` — Application source code
