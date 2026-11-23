@@ -1,0 +1,614 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+.career-page {
+  min-height: 100vh;
+  background: #f4f7fd;
+  color: #172b4d;
+  font-family: 'DM Sans', sans-serif;
+  
+}
+
+.career-topbar {
+  height: 82px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf6;
+}
+
+.career-brand,
+.career-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #1769e0, #123a91);
+  color: white;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: 0 5px 15px #1769e044;
+}
+
+.career-brand h2 {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  color: #102b58;
+}
+
+.career-brand span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8291a9;
+  font-weight: 700;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f0ff;
+  color: #1769d2;
+  font-weight: 800;
+}
+
+.career-user span {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.career-hero {
+  min-height: 345px;
+  margin: 32px 7% 0;
+  padding: 45px 7%;
+  border-radius: 25px;
+  background: linear-gradient(115deg, #092d68, #1259b8 65%, #2788e8);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 35px #1454a526;
+  animation: heroEntrance 0.8s ease both;
+}
+
+.career-hero::before,
+.career-hero::after {
+  content: "";
+  position: absolute;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.career-hero::before {
+  width: 400px;
+  height: 400px;
+  right: -90px;
+  top: -230px;
+}
+
+.career-hero::after {
+  width: 300px;
+  height: 300px;
+  right: 80px;
+  bottom: -230px;
+}
+
+.hero-content {
+  max-width: 570px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-label,
+.section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero-label {
+  color: #a9d6ff;
+}
+
+.hero-content h1 {
+  margin: 17px 0 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.13;
+  letter-spacing: -1px;
+}
+
+.hero-content h1 span {
+  color: #9ed4ff;
+}
+
+.hero-content > p {
+  max-width: 480px;
+  color: #d6e7ff;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.hero-note {
+  margin-top: 22px;
+  color: #d5e9ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-note span {
+  color: #ffd875;
+  margin-right: 7px;
+}
+
+.hero-art {
+  width: 240px;
+  height: 240px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-right: 30px;
+  z-index: 2;
+}
+
+.hero-center {
+  width: 115px;
+  height: 115px;
+  display: grid;
+  place-items: center;
+  border-radius: 35px;
+  background: #ffffff20;
+  border: 1px solid #ffffff50;
+  font-size: 55px;
+  backdrop-filter: blur(8px);
+  animation: rocketFloat 3s ease-in-out infinite;
+  box-shadow: 0 0 45px #a9d6ff35;
+}
+
+.orbit {
+  position: absolute;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  animation: orbitSpin 12s linear infinite;
+}
+
+.orbit-one {
+  width: 190px;
+  height: 190px;
+}
+
+.orbit-two {
+  width: 235px;
+  height: 235px;
+  border-style: dashed;
+  animation-direction: reverse;
+}
+
+.floating-icon {
+  width: 43px;
+  height: 43px;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #ffffffed;
+  font-size: 21px;
+  box-shadow: 0 8px 20px #001d4933;
+  animation: rocketFloat 3s ease-in-out infinite;
+}
+
+.float-one {
+  top: 5px;
+  right: 30px;
+}
+
+.float-two {
+  bottom: 15px;
+  right: 5px;
+  animation-delay: 0.5s;
+}
+
+.float-three {
+  bottom: 20px;
+  left: 0;
+  animation-delay: 1s;
+}
+
+.career-content {
+  padding: 48px 7% 55px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.section-label {
+  color: #2875d5;
+}
+
+.section-heading h2 {
+  margin: 9px 0 7px;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(23px, 3vw, 30px);
+  color: #142e58;
+}
+
+.section-heading p {
+  margin: 0;
+  color: #8290a6;
+  font-size: 14px;
+}
+
+.step-indicator {
+  color: #9ba9bd;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step-indicator span {
+  color: #1769d2;
+  font-size: 25px;
+  font-family: 'Outfit', sans-serif;
+}
+
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.career-card {
+  padding: 25px 23px 22px;
+  background: white;
+  border: 1px solid #e7edf7;
+  border-radius: 19px;
+  min-width: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  animation: cardEntrance 0.7s ease both;
+}
+
+.career-card:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.career-card:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.career-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 35px #173c7518;
+  border-color: #b7d3fa;
+}
+
+.career-card.selected {
+  border: 2px solid #2679e5;
+  box-shadow: 0 10px 30px #2679e526;
+  transform: translateY(-4px);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 21px;
+}
+
+.career-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  font-size: 29px;
+  transition: transform 0.3s ease;
+}
+
+.career-card:hover .career-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.blue .career-icon {
+  background: #e8f1ff;
+}
+
+.purple .career-icon {
+  background: #f1eaff;
+}
+
+.green .career-icon {
+  background: #e6f8ef;
+}
+
+.selected-check {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: #1769d2;
+  color: white;
+  border-radius: 50%;
+  font-size: 14px;
+  animation: checkPop 0.3s ease;
+}
+
+.career-subtitle {
+  color: #8291a9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.career-card h3 {
+  margin: 9px 0 10px;
+  font-family: 'Outfit', sans-serif;
+  color: #18345e;
+  font-size: 21px;
+}
+
+.career-card > p {
+  min-height: 66px;
+  color: #7a899f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 19px 0 23px;
+}
+
+.skill-list span {
+  padding: 6px 9px;
+  background: #f1f5fb;
+  color: #64758e;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.select-button {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce8f8;
+  border-radius: 9px;
+  background: white;
+  color: #1769d2;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.select-button:hover,
+.selected .select-button {
+  background: #1769d2;
+  color: white;
+  border-color: #1769d2;
+}
+
+.career-bottom {
+  margin-top: 25px;
+  padding: 19px 22px;
+  border: 1px solid #e4ebf5;
+  background: white;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.career-bottom > div {
+  color: #74849a;
+  font-size: 12px;
+}
+
+.bottom-star {
+  color: #e7ad36;
+  margin-right: 8px;
+}
+
+.save-goal-button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #1769d2, #2789ed);
+  color: white;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 15px #1769d233;
+}
+
+.save-goal-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px #1769d244;
+}
+
+.save-goal-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.save-goal-button span {
+  margin-left: 8px;
+}
+
+@keyframes heroEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rocketFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes checkPop {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .career-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .career-hero {
+    padding: 38px 5%;
+  }
+
+  .hero-art {
+    transform: scale(0.8);
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .career-topbar {
+    padding: 0 5%;
+    height: 70px;
+  }
+
+  .career-brand h2 {
+    font-size: 15px;
+  }
+
+  .career-user span {
+    display: none;
+  }
+
+  .career-hero {
+    margin: 18px 4% 0;
+    padding: 32px 24px;
+    min-height: auto;
+  }
+
+  .hero-art {
+    display: none;
+  }
+
+  .hero-content h1 {
+    font-size: 34px;
+  }
+
+  .career-content {
+    padding: 38px 5%;
+  }
+
+  .career-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .step-indicator {
+    display: none;
+  }
+
+  .career-bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .save-goal-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Enable scrolling only on Career Goal page */
+body:has(.career-page) {
+  height: auto;
+  min-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#root:has(.career-page) {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+/* Fix scrolling on Career Goal page only */
+html:has(.career-page) {
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
