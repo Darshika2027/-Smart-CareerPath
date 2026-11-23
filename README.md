@@ -93,6 +93,68 @@ The team uses GitHub for source code management and Jira for Agile project plann
 
 The project is currently under development.
 
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Before running the application, install:
+
+- Node.js (supported LTS version)
+- npm
+- Git
+- A code editor such as Visual Studio Code
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Darshika2027/-Smart-CareerPath.git
+```
+
+### 2. Open the Project Folder
+
+```bash
+cd ./-Smart-CareerPath
+```
+
+### 3. Install Dependencies
+
+```bash
+npm ci
+```
+
+### 4. Start the Development Server
+
+```bash
+npm run dev
+```
+
+### 5. Open the Application
+
+After starting the development server, open the
+local URL displayed in your terminal.
+
+Vite typically uses http://localhost:5173,
+but another port may be selected if it is busy.
+
+### Configuration
+
+Some application functionality may require
+Supabase configuration.
+
+Contact the project maintainers for the
+necessary development setup details.
+
+Never commit passwords, service-role keys,
+or other sensitive credentials.
+
+## 📌 Development Status
+
+This project is under active development.
+Some planned features may not yet be available.
+```
+
+
 Feature implementation, testing, documentation, and screenshots will be updated as development progresses.
 
 ## 🔮 Future Improvements
