@@ -56,7 +56,7 @@ function SidebarIcon({ name }) {
 // STUDENT PROFILE
 // ========================================
 
-function StudentProfile() {
+function StudentProfile({ onLogout }) {
   const [profile, setProfile] = useState({
     displayName: "",
     academicYear: "",
@@ -141,10 +141,7 @@ function StudentProfile() {
               .createSignedUrl(data.avatar_path, 3600);
 
           if (imageError) {
-            console.error(
-              "Profile Photo Retrieval Error:",
-              imageError.message
-            );
+            console.error("Profile Photo Retrieval Error:", imageError.message);
           } else {
             setProfilePicture(imageData.signedUrl);
           }
@@ -171,8 +168,8 @@ function StudentProfile() {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setError("Please select a JPG or PNG image.");
       e.target.value = "";
       return;
     }
@@ -187,6 +184,9 @@ function StudentProfile() {
     setError("");
     setMessage("");
 
+    let uploadedFilePath = null;
+    let profileUpdated = false;
+
     try {
       const {
         data: { user },
@@ -199,12 +199,23 @@ function StudentProfile() {
         throw new Error("Please login to upload your profile picture.");
       }
 
-      const fileExtension = file.name.split(".").pop();
-      const filePath = `${user.id}/${Date.now()}.${fileExtension}`;
+      const { data: oldProfile, error: fetchError } = await supabase
+        .from("profiles")
+        .select("avatar_path")
+        .eq("id", user.id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      const oldPhotoPath = oldProfile.avatar_path;
+
+      const fileExtension = file.type === "image/png" ? "png" : "jpg";
+
+      uploadedFilePath = `${user.id}/${Date.now()}.${fileExtension}`;
 
       const { error: uploadError } = await supabase.storage
         .from("profile-photos")
-        .upload(filePath, file, {
+        .upload(uploadedFilePath, file, {
           cacheControl: "3600",
           contentType: file.type,
           upsert: false,
@@ -212,30 +223,46 @@ function StudentProfile() {
 
       if (uploadError) throw uploadError;
 
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ avatar_path: filePath })
-        .eq("id", user.id);
-
-      if (updateError) {
-        await supabase.storage
-          .from("profile-photos")
-          .remove([filePath]);
-
-        throw updateError;
-      }
-
       const { data: imageData, error: imageError } =
         await supabase.storage
           .from("profile-photos")
-          .createSignedUrl(filePath, 3600);
+          .createSignedUrl(uploadedFilePath, 3600);
 
       if (imageError) throw imageError;
 
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_path: uploadedFilePath })
+        .eq("id", user.id);
+
+      if (updateError) throw updateError;
+
+      profileUpdated = true;
       setProfilePicture(imageData.signedUrl);
       setMessage("Profile picture uploaded successfully!");
+
+      if (oldPhotoPath && oldPhotoPath !== uploadedFilePath) {
+        const { error: deleteError } = await supabase.storage
+          .from("profile-photos")
+          .remove([oldPhotoPath]);
+
+        if (deleteError) {
+          console.warn("Old profile photo could not be deleted:", deleteError.message);
+        }
+      }
     } catch (err) {
       console.error("Profile Picture Upload Error:", err.message);
+
+      if (uploadedFilePath && !profileUpdated) {
+        const { error: cleanupError } = await supabase.storage
+          .from("profile-photos")
+          .remove([uploadedFilePath]);
+
+        if (cleanupError) {
+          console.error("Uploaded photo cleanup failed:", cleanupError.message);
+        }
+      }
+
       setError(err.message || "Failed to upload profile picture.");
     } finally {
       setIsUploading(false);
@@ -345,11 +372,7 @@ function StudentProfile() {
         <div>
           <div className="sidebar-brand">
             <div className="sidebar-brand-icon">
-              <GraduationCap
-                size={52}
-                strokeWidth={1.8}
-                color="#55B8FF"
-              />
+              <GraduationCap size={52} strokeWidth={1.8} color="#55B8FF" />
             </div>
 
             <div className="sidebar-brand-text">
@@ -373,7 +396,6 @@ function StudentProfile() {
                 <span className="sidebar-menu-icon">
                   <SidebarIcon name={item.icon} />
                 </span>
-
                 <span>{item.label}</span>
               </button>
             ))}
@@ -381,11 +403,14 @@ function StudentProfile() {
         </div>
 
         <div className="sidebar-logout">
-          <button type="button" className="sidebar-logout-btn">
+          <button
+            type="button"
+            className="sidebar-logout-btn"
+            onClick={onLogout}
+          >
             <span className="sidebar-menu-icon">
               <LogOut size={23} strokeWidth={2.3} />
             </span>
-
             <span>Logout</span>
           </button>
         </div>
@@ -434,10 +459,7 @@ function StudentProfile() {
                 <span className="top-user-name">
                   {profile.displayName || "Student"}
                 </span>
-
-                <span className="top-user-role">
-                  Student Account
-                </span>
+                <span className="top-user-role">Student Account</span>
               </div>
 
               <span className="top-user-chevron">
@@ -454,10 +476,7 @@ function StudentProfile() {
           <section className="profile-banner">
             <div className="profile-banner-content">
               <div className="profile-banner-icon">
-                <GraduationCap
-                  size={65}
-                  strokeWidth={1.7}
-                />
+                <GraduationCap size={65} strokeWidth={1.7} />
               </div>
 
               <div className="profile-banner-text">
@@ -488,16 +507,11 @@ function StudentProfile() {
               {/* STUDENT SUMMARY */}
 
               <section className="student-summary">
-
                 <div className="summary-student-info">
-
                   <div className="student-avatar-wrapper">
                     <div className="student-avatar">
                       {profilePicture ? (
-                        <img
-                          src={profilePicture}
-                          alt="Student Profile"
-                        />
+                        <img src={profilePicture} alt="Student Profile" />
                       ) : (
                         profile.displayName.charAt(0).toUpperCase() || "S"
                       )}
@@ -522,9 +536,7 @@ function StudentProfile() {
                         )}
                       </label>
 
-                      <span className="photo-note">
-                        JPG/PNG · 5MB max
-                      </span>
+                      <span className="photo-note">JPG/PNG · 5MB max</span>
                     </div>
 
                     <input
@@ -538,12 +550,8 @@ function StudentProfile() {
                   </div>
 
                   <div className="student-summary-info">
-                    <h2>
-                      {profile.displayName || "Student Name"}
-                    </h2>
-
+                    <h2>{profile.displayName || "Student Name"}</h2>
                     <p>Student Account</p>
-
                     <span className="active-status">
                       <CircleCheck size={17} />
                       Active Student
@@ -557,7 +565,6 @@ function StudentProfile() {
                   <div className="summary-detail-icon">
                     <Contact size={29} />
                   </div>
-
                   <div>
                     <span>Student ID</span>
                     <h3>{profile.studentId}</h3>
@@ -570,7 +577,6 @@ function StudentProfile() {
                   <div className="summary-detail-icon">
                     <CalendarDays size={29} />
                   </div>
-
                   <div>
                     <span>Academic Year</span>
                     <h3>
@@ -578,7 +584,6 @@ function StudentProfile() {
                     </h3>
                   </div>
                 </div>
-
               </section>
 
               {/* SUCCESS MESSAGE */}
@@ -597,13 +602,11 @@ function StudentProfile() {
                 {/* PERSONAL INFORMATION */}
 
                 <section className="profile-card">
-
                   <div className="section-heading">
                     <div className="section-title">
                       <span className="section-icon">
                         <UserRound size={25} />
                       </span>
-
                       <div>
                         <h3>Personal Information</h3>
                         <p>Manage your personal and academic details.</p>
@@ -625,12 +628,10 @@ function StudentProfile() {
                   {isEditing ? (
                     <form onSubmit={handleSave}>
                       <div className="profile-form-grid">
-
                         <div className="form-group">
                           <label>
                             Display Name <span>*</span>
                           </label>
-
                           <input
                             type="text"
                             name="displayName"
@@ -643,27 +644,21 @@ function StudentProfile() {
 
                         <div className="form-group">
                           <label>Academic Year</label>
-
                           <select
                             name="academicYear"
                             value={formData.academicYear}
                             onChange={handleChange}
                           >
-                            <option value="">
-                              Select Academic Year
-                            </option>
+                            <option value="">Select Academic Year</option>
                             <option value="1">1st Year</option>
                             <option value="2">2nd Year</option>
                             <option value="3">3rd Year</option>
                             <option value="4">4th Year</option>
                           </select>
                         </div>
-
                       </div>
 
-                      <p className="form-note">
-                        * Required field
-                      </p>
+                      <p className="form-note">* Required field</p>
 
                       <div className="form-actions">
                         <button
@@ -686,17 +681,13 @@ function StudentProfile() {
                     </form>
                   ) : (
                     <div className="profile-detail-list">
-
                       <div className="profile-detail-row">
                         <div className="detail-icon">
                           <GraduationCap size={23} />
                         </div>
-
                         <div>
                           <span>Display Name</span>
-                          <p>
-                            {profile.displayName || "Not added"}
-                          </p>
+                          <p>{profile.displayName || "Not added"}</p>
                         </div>
                       </div>
 
@@ -704,7 +695,6 @@ function StudentProfile() {
                         <div className="detail-icon">
                           <GraduationCap size={23} />
                         </div>
-
                         <div>
                           <span>Academic Year</span>
                           <p>
@@ -712,7 +702,6 @@ function StudentProfile() {
                           </p>
                         </div>
                       </div>
-
                     </div>
                   )}
                 </section>
@@ -720,13 +709,11 @@ function StudentProfile() {
                 {/* ACCOUNT INFORMATION */}
 
                 <section className="profile-card">
-
                   <div className="section-heading">
                     <div className="section-title">
                       <span className="section-icon">
                         <UserRound size={25} />
                       </span>
-
                       <div>
                         <h3>Account Information</h3>
                         <p>Your registered student account details.</p>
@@ -735,12 +722,10 @@ function StudentProfile() {
                   </div>
 
                   <div className="profile-detail-list">
-
                     <div className="profile-detail-row">
                       <div className="detail-icon">
                         <Contact size={23} />
                       </div>
-
                       <div>
                         <span>Student ID</span>
                         <p>{profile.studentId}</p>
@@ -751,16 +736,13 @@ function StudentProfile() {
                       <div className="detail-icon">
                         <Mail size={23} />
                       </div>
-
                       <div>
                         <span>Email Address</span>
                         <p>{profile.email || "Not available"}</p>
                       </div>
                     </div>
-
                   </div>
                 </section>
-
               </div>
 
               {/* FOOTER */}
@@ -770,7 +752,6 @@ function StudentProfile() {
               </footer>
             </>
           )}
-
         </div>
       </main>
     </div>

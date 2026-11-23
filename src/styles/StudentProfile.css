@@ -1855,3 +1855,209 @@ body {
     height: 26px;
   }
 }
+
+/* =========================================
+   FINAL RESPONSIVE IMPROVEMENTS
+========================================= */
+
+/* Tablet */
+@media (max-width: 900px) {
+  .student-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .summary-student-info {
+    grid-column: 1 / -1;
+  }
+
+  .summary-detail-card {
+    min-width: 0;
+  }
+
+  .profile-information-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-container {
+    padding: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .profile-layout {
+    display: block;
+    overflow: visible;
+  }
+
+  .sidebar-panel {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 13px 10px;
+  }
+
+  .sidebar-brand {
+    margin: 3px 8px 15px;
+  }
+
+  .sidebar-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .sidebar-menu-item {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .sidebar-logout {
+    display: none;
+  }
+
+  .profile-main {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .profile-topbar {
+    padding: 10px 12px;
+    min-height: 65px;
+    gap: 8px;
+  }
+
+  .topbar-search {
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+  }
+
+  .topbar-right {
+    gap: 7px;
+  }
+
+  .top-user-info,
+  .top-user-chevron {
+    display: none;
+  }
+
+  .profile-container {
+    padding: 15px 12px 22px;
+  }
+
+  .profile-banner {
+    height: auto;
+    min-height: 135px;
+    padding: 17px;
+  }
+
+  .profile-banner-content {
+    gap: 12px;
+  }
+
+  .profile-banner-icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+  }
+
+  .profile-banner-icon svg {
+    width: 35px;
+    height: 35px;
+  }
+
+  .profile-banner-text h1 {
+    font-size: 23px;
+  }
+
+  .profile-banner-text p {
+    font-size: 10px;
+  }
+
+  .student-summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 17px;
+  }
+
+  .summary-student-info {
+    grid-column: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .student-avatar {
+    width: 75px;
+    height: 75px;
+    font-size: 25px;
+  }
+
+  .student-summary-info h2 {
+    font-size: 17px;
+  }
+
+  .summary-detail-card {
+    min-height: 85px;
+  }
+
+  .summary-detail-icon {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+  }
+
+  .profile-information-layout {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .profile-information-layout .profile-card {
+    padding: 17px;
+  }
+
+  .profile-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    flex-wrap: wrap;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 380px) {
+  .summary-student-info {
+    flex-wrap: wrap;
+  }
+
+  .profile-banner-text h1 {
+    font-size: 20px;
+  }
+
+  .profile-banner-text p {
+    font-size: 9px;
+  }
+
+  .topbar-search input {
+    font-size: 9px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .save-button,
+  .cancel-button {
+    width: 100%;
+  }
+}
