@@ -99,7 +99,8 @@ function CareerGoal() {
 
         const { data: paths, error: pathsError } = await supabase
           .from("career_paths")
-          .select("id, name, description");
+          .select("id, name, description")
+          .eq("is_active", true);
 
         if (pathsError) throw pathsError;
 
