@@ -83,7 +83,7 @@ function App() {
     };
   }, []);
 
-  // CHECK AUTHENTICATED USER ROLE
+    // CHECK AUTHENTICATED USER ROLE
   useEffect(() => {
     if (!authReady) return;
 
@@ -95,28 +95,65 @@ function App() {
     let isActive = true;
 
     async function verifyStudentRole() {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", session.user.id)
-        .maybeSingle();
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", session.user.id)
+          .maybeSingle();
 
-      if (!isActive) return;
+        if (!isActive) return;
 
-      if (error || !data || data.role?.toLowerCase() !== "student") {
+        // Handle network or database errors
+        if (error) {
+          await supabase.auth.signOut();
+
+          if (isActive) {
+            setCurrentScreen("login");
+            setMessageType("error");
+            setMessage(
+              "Unable to verify your account role. Please try again."
+            );
+          }
+
+          return;
+        }
+
+        // Deny access if the user has no valid Student role
+        if (!data || data.role?.toLowerCase() !== "student") {
+          await supabase.auth.signOut();
+
+          if (isActive) {
+            setCurrentScreen("login");
+            setMessageType("error");
+            setMessage(
+              "Your account does not have student access."
+            );
+          }
+
+          return;
+        }
+
+        // Allow verified Students to access the Student interface
+        if (isActive) {
+          setCurrentScreen("profile");
+          setMessage("");
+        }
+      } catch (error) {
+        if (!isActive) return;
+
         await supabase.auth.signOut();
 
         if (isActive) {
           setCurrentScreen("login");
           setMessageType("error");
-          setMessage("Your account does not have student access.");
+          setMessage(
+            "Unable to verify your account role. Please try again."
+          );
         }
 
-        return;
+        console.error("Role verification error:", error);
       }
-
-      setCurrentScreen("profile");
-      setMessage("");
     }
 
     verifyStudentRole();
