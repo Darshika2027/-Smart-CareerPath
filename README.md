@@ -94,16 +94,17 @@ The team uses GitHub for source code management and Jira for Agile project plann
 The project is currently under development.
 
 
+
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-Before running the application, install:
+Install the following tools:
 
-- Node.js (supported LTS version)
+- Node.js (a version compatible with the project)
 - npm
 - Git
-- A code editor such as Visual Studio Code
+- Visual Studio Code or another code editor
 
 ### 1. Clone the Repository
 
@@ -111,7 +112,7 @@ Before running the application, install:
 git clone https://github.com/Darshika2027/-Smart-CareerPath.git
 ```
 
-### 2. Open the Project Folder
+### 2. Navigate to the Project Folder
 
 ```bash
 cd ./-Smart-CareerPath
@@ -129,34 +130,48 @@ npm ci
 npm run dev
 ```
 
-### 5. Open the Application
+Open the local URL displayed in the terminal.
 
-After starting the development server, open the
-local URL displayed in your terminal.
+### 5. Build the Application
 
-Vite typically uses http://localhost:5173,
-but another port may be selected if it is busy.
-
-### Configuration
-
-Some application functionality may require
-Supabase configuration.
-
-Contact the project maintainers for the
-necessary development setup details.
-
-Never commit passwords, service-role keys,
-or other sensitive credentials.
-
-## 📌 Development Status
-
-This project is under active development.
-Some planned features may not yet be available.
+```bash
+npm run build
 ```
 
+### 6. Run Code Quality Checks
 
-Feature implementation, testing, documentation, and screenshots will be updated as development progresses.
+```bash
+npm run lint
+```
 
-## 🔮 Future Improvements
+### 7. End-to-End Testing
 
-Potential improvements will be evaluated after completing the approved project requirements, based on stakeholder feedback and system evaluation.
+The project includes a Playwright testing setup.
+
+To install the required browser binaries:
+
+```bash
+npx playwright install
+```
+
+To run the configured tests:
+
+```bash
+npm run test:e2e
+```
+
+Test execution may require additional configuration.
+
+### Database Configuration
+
+The project includes Supabase-related dependencies and SQL files.
+
+Some features may require environment-specific Supabase configuration. Obtain the required setup details from the project maintainers.
+
+Never commit passwords, private API keys, or other sensitive credentials.
+
+### Project Status
+
+Smart CareerPath is currently under development.
+Some features and tests may still be incomplete.
+ted after completing the approved project requirements, based on stakeholder feedback and system evaluation.
