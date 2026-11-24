@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabaseClient";
 import "./CareerGoal.css";
 
 const careerDetails = {
@@ -36,7 +36,7 @@ const careerOrder = [
   "QA Engineer",
 ];
 
-function CareerGoal() {
+function CareerGoal({ embedded = false }) {
   const [careerPaths, setCareerPaths] = useState([]);
   const [selectedGoal, setSelectedGoal] = useState(null);
   const [currentGoal, setCurrentGoal] = useState(null);
@@ -195,20 +195,22 @@ function CareerGoal() {
   );
 
   return (
-    <main className="career-page">
-      <header className="career-topbar">
-        <div className="career-brand">
-          <div className="brand-logo">SC</div>
-          <div>
-            <h2>Smart CareerPath</h2>
-            <span>STUDENT PORTAL</span>
-          </div>
-        </div>
-        <div className="career-user">
-          <div className="user-avatar">S</div>
-          <span>Student</span>
-        </div>
-      </header>
+    <main className={`career-page ${embedded ? "career-page-embedded" : ""}`}>
+      {!embedded && (
+  <header className="career-topbar">
+    <div className="career-brand">
+      <div className="brand-logo">SC</div>
+      <div>
+        <h2>Smart CareerPath</h2>
+        <span>STUDENT PORTAL</span>
+      </div>
+    </div>
+    <div className="career-user">
+      <div className="user-avatar">S</div>
+      <span>Student</span>
+    </div>
+  </header>
+)}
 
       <section className="career-hero">
         <div className="hero-content">
