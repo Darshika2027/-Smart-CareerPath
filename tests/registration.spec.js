@@ -50,6 +50,7 @@ async function fillValidForm(page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: /Register Now/i }).click();
 });
 
 test("01 - Registration page loads successfully", async ({ page }) => {

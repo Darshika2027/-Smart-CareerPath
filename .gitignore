@@ -30,3 +30,5 @@ playwright/.cache/
 supabase/.temp/
 *.backup
 supabase_schema_check.sql
+.env.*
+!.env.example
