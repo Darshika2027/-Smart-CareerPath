@@ -1,30 +1,28 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import careerHeroImage from "../assets/career-hero-image.jpeg";
 import "./CareerGoal.css";
 
 const careerDetails = {
   "Frontend Developer": {
-    subtitle: "Build the digital experience",
-    description:
-      "Create beautiful, responsive and interactive websites using modern web technologies.",
-    icon: "\u{1F4BB}",
+    subtitle: "Build responsive, interactive web experiences",
+    description: "Build responsive, interactive web experiences.",
+    icon: "💻",
     skills: ["HTML & CSS", "JavaScript", "React"],
     color: "blue",
   },
   "UI/UX Designer": {
-    subtitle: "Design meaningful experiences",
-    description:
-      "Create user-friendly interfaces and experiences that solve real-world problems.",
-    icon: "\u{1F3A8}",
+    subtitle: "Create intuitive, user-friendly digital products",
+    description: "Create intuitive, user-friendly digital products.",
+    icon: "🎨",
     skills: ["Figma", "Wireframing", "Prototyping"],
     color: "purple",
   },
   "QA Engineer": {
-    subtitle: "Make software better",
-    description:
-      "Ensure software quality through testing, problem solving and attention to detail.",
-    icon: "\u{1F9EA}",
+    subtitle: "Ensure software quality through testing",
+    description: "Ensure software quality through testing.",
+    icon: "🛡️",
     skills: ["Manual Testing", "Automation", "Bug Tracking"],
     color: "green",
   },
@@ -52,43 +50,42 @@ function CareerGoal({ embedded = false }) {
       setError("");
 
       try {
-  const { data: sessionData, error: sessionError } =
-    await supabase.auth.getSession();
+        const { data: sessionData, error: sessionError } =
+          await supabase.auth.getSession();
 
-  if (sessionError) throw sessionError;
+        if (sessionError) throw sessionError;
 
-  if (!sessionData.session) {
-    const previewPaths = careerOrder.map((name) => ({
-      id: `preview-${name}`,
-      name,
-      title: name,
-      ...careerDetails[name],
-    }));
+        if (!sessionData.session) {
+          const previewPaths = careerOrder.map((name) => ({
+            id: `preview-${name}`,
+            name,
+            title: name,
+            ...careerDetails[name],
+          }));
 
-    setCareerPaths(previewPaths);
-    setIsPreview(true);
-    setCurrentGoal(null);
-    setSelectedGoal(null);
-    setMessage("Preview mode: Log in to save your career goal.");
-    return;
-  }
+          setCareerPaths(previewPaths);
+          setIsPreview(true);
+          setCurrentGoal(null);
+          setSelectedGoal(null);
+          setMessage("Preview mode: Log in to save your career goal.");
+          return;
+        }
 
-  setIsPreview(false);
+        setIsPreview(false);
 
-  const { data: authData, error: authError } =
-    await supabase.auth.getUser();
+        const { data: authData, error: authError } =
+          await supabase.auth.getUser();
+
         if (authError) throw authError;
 
-        const user = authData.user;
-
-        if (!user) {
+        if (!authData.user) {
           throw new Error("Please log in to select your career goal.");
         }
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("id, display_name, role, preferred_career_path_id")
-          .eq("id", user.id)
+          .eq("id", authData.user.id)
           .maybeSingle();
 
         if (profileError) throw profileError;
@@ -139,7 +136,7 @@ function CareerGoal({ embedded = false }) {
   }, []);
 
   const handleSaveGoal = async () => {
-    if (!selectedGoal) return;
+    if (!selectedGoal || isPreview) return;
 
     setSaving(true);
     setMessage("");
@@ -190,143 +187,208 @@ function CareerGoal({ embedded = false }) {
     (career) => career.id === currentGoal
   );
 
-  const selectedCareer = careerPaths.find(
-    (career) => career.id === selectedGoal
-  );
-
   return (
     <main className={`career-page ${embedded ? "career-page-embedded" : ""}`}>
       {!embedded && (
-  <header className="career-topbar">
-    <div className="career-brand">
-      <div className="brand-logo">SC</div>
-      <div>
-        <h2>Smart CareerPath</h2>
-        <span>STUDENT PORTAL</span>
-      </div>
-    </div>
-    <div className="career-user">
-      <div className="user-avatar">S</div>
-      <span>Student</span>
-    </div>
-  </header>
-)}
+        <header className="career-topbar">
+          <div className="career-brand">
+            <div className="brand-logo">SC</div>
 
-      <section className="career-hero">
-        <div className="hero-content">
-          <span className="hero-label">✦ YOUR FUTURE STARTS HERE</span>
-          <h1>
-            Discover your path.
-            <br />
-            <span>Build your future.</span>
-          </h1>
-          <p>
-            Choose a career that matches your passion. Your journey
-            towards a successful future starts with one decision.
-          </p>
-          <div className="hero-note">
-            <span>✦</span> Your journey, your goals, your future.
+            <div>
+              <h2>Smart CareerPath</h2>
+              <span>LEARN • IMPROVE • GROW</span>
+            </div>
           </div>
-        </div>
 
-        <div className="hero-art">
-          <div className="orbit orbit-one"></div>
-          <div className="orbit orbit-two"></div>
-          <div className="hero-center">🚀</div>
-          <div className="floating-icon float-one">💡</div>
-          <div className="floating-icon float-two">⭐</div>
-        </div>
-      </section>
-
-      <section className="career-content">
-        <div className="section-heading">
-          <div>
-            <span className="section-label">CHOOSE YOUR DIRECTION</span>
-            <h2>What do you want to become?</h2>
-            <p>Select your preferred career path to get started.</p>
+          <div className="career-user">
+            <div className="user-avatar">S</div>
+            <span>Student Account</span>
           </div>
-          <div className="step-indicator">
-            <span>01</span> / 03
+        </header>
+      )}
+
+      <div className="career-dashboard-content">
+        <section className="career-hero">
+          <div className="hero-content">
+            <span className="hero-label">✦ STUDENT DASHBOARD</span>
+
+            <h1>
+              Shape your <span>career</span> journey
+            </h1>
+
+            <p>
+              Choose the IT career path that matches your goals.
+              You can update it anytime.
+            </p>
           </div>
-        </div>
 
-        {loading && <p>Loading career paths...</p>}
+          <div className="hero-art" aria-hidden="true">
+            <div className="hero-orbit orbit-one" />
+            <div className="hero-orbit orbit-two" />
 
-        {error && <p role="alert">{error}</p>}
+            <img
+              className="hero-tablet-image"
+              src={careerHeroImage}
+              alt=""
+            />
+          </div>
+        </section>
 
-        {!loading && (
-          <div className="career-grid">
-            {careerPaths.map((career) => (
-              <article
-                key={career.id}
-                className={`career-card ${career.color} ${
-                  selectedGoal === career.id ? "selected" : ""
-                }`}
-                onClick={() => {
-                  setSelectedGoal(career.id);
-                  setMessage("");
-                  setError("");
-                }}
-              >
-                <div className="card-top">
-                  <div className="career-icon">{career.icon}</div>
-                  {selectedGoal === career.id && (
-                    <span className="selected-check">✓</span>
-                  )}
-                </div>
+        <section className="career-summary" aria-label="Career summary">
+          <article className="summary-card">
+            <div className="summary-icon summary-blue">⌘</div>
 
-                <span className="career-subtitle">{career.subtitle}</span>
-                <h3>{career.title}</h3>
-                <p>{career.description}</p>
+            <div>
+              <span>Current Career Goal</span>
 
-                <div className="skill-list">
-                  {career.skills.map((skill) => (
-                    <span key={skill}>{skill}</span>
-                  ))}
-                </div>
+              <strong>
+                {currentCareer
+                  ? `Current goal: ${currentCareer.title}`
+                  : "Not selected"}
+              </strong>
+            </div>
+          </article>
 
-                <button
-                  type="button"
-                  className="select-button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setSelectedGoal(career.id);
-                    setMessage("");
-                    setError("");
-                  }}
+          <article className="summary-card">
+            <div className="summary-icon summary-green">★</div>
+
+            <div>
+              <span>Technical Skills</span>
+              <strong>Skills overview</strong>
+              <small>Available in Skills section</small>
+            </div>
+          </article>
+
+          <article className="summary-card">
+            <div className="summary-icon summary-purple">▥</div>
+
+            <div>
+              <span>Roadmap Progress</span>
+              <strong>Roadmap overview</strong>
+              <small>Available in Roadmap section</small>
+            </div>
+          </article>
+        </section>
+
+        <section className="career-content">
+          <div className="section-heading">
+            <div>
+              <h2>
+                <span>◎</span> CHOOSE YOUR DIRECTION
+              </h2>
+
+              <p>
+                Select one career path. You can change it whenever your
+                goals evolve.
+              </p>
+            </div>
+          </div>
+
+          {loading && (
+            <div className="career-loading">
+              <span className="loading-spinner" />
+              Loading career paths...
+            </div>
+          )}
+
+          {error && (
+            <p className="career-alert error-alert" role="alert">
+              {error}
+            </p>
+          )}
+
+          {!loading && (
+            <div className="career-grid">
+              {careerPaths.map((career, index) => (
+                <article
+                  key={career.id}
+                  className={`career-card ${career.color} ${
+                    selectedGoal === career.id ? "selected" : ""
+                  }`}
+                  style={{ "--card-index": index }}
                 >
-                  {selectedGoal === career.id
-                    ? "Selected ✓"
-                    : "Choose this path →"}
-                </button>
-              </article>
-            ))}
+                  <button
+                    type="button"
+                    className="career-card-select"
+                    aria-label={
+                      selectedGoal === career.id
+                        ? `Selected ${career.title}`
+                        : `Choose this path: ${career.title}`
+                    }
+                    aria-pressed={selectedGoal === career.id}
+                    onClick={() => {
+                      setSelectedGoal(career.id);
+                      setMessage("");
+                      setError("");
+                    }}
+                  >
+                    <span className="career-icon">{career.icon}</span>
+
+                    <span className="career-card-copy">
+                      <strong>{career.title}</strong>
+                      <span>{career.description}</span>
+                    </span>
+                  </button>
+
+                  <span
+                    className="selection-indicator"
+                    aria-hidden="true"
+                  >
+                    {selectedGoal === career.id ? "✓" : ""}
+                  </span>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className="career-save-area">
+            <button
+              type="button"
+              className="save-goal-button"
+              aria-label="Save my career goal"
+              disabled={!selectedGoal || saving || loading || isPreview}
+              onClick={handleSaveGoal}
+            >
+              {saving ? (
+                <>
+                  <span className="button-spinner" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  Save Career Goal <span>→</span>
+                </>
+              )}
+            </button>
+
+            <p className="save-caption">
+              <span>●</span> Your selection is saved securely to your student profile.
+            </p>
+
+            {message && (
+              <div className="career-alert success-alert" role="status">
+                <span className="success-check">✓</span>
+                {message}
+              </div>
+            )}
+
+            {isPreview && (
+              <p className="preview-note">
+                Log in to save your selected career goal.
+              </p>
+            )}
           </div>
-        )}
 
-        <div className="career-bottom">
-          <div>
-            <span className="bottom-star">✦</span>
-            {currentCareer
-              ? `Current goal: ${currentCareer.title}`
-              : selectedCareer
-                ? `You selected ${selectedCareer.title}`
-                : "You can change your career goal anytime."}
+          <div className="career-bottom">
+            <span className="bottom-shield">✓</span>
+
+            <p>
+              Changing your career goal will not delete your selected
+              technical skills or previous roadmap progress.
+            </p>
           </div>
-
-          <button
-            className="save-goal-button"
-            disabled={!selectedGoal || saving || loading || isPreview}
-            onClick={handleSaveGoal}
-          >
-            {saving ? "Saving..." : "Save my career goal"}
-            {!saving && <span> →</span>}
-          </button>
-        </div>
-
-        {message && <p role="status">{message}</p>}
-        {error && !loading && <p role="alert">{error}</p>}
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
