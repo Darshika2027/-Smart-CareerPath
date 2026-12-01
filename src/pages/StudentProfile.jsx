@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
+import TechnicalSkills from "./TechnicalSkills";
 import "../styles/StudentProfile.css";
 
 // ========================================
@@ -138,6 +139,7 @@ function StudentProfile({ onLogout }) {
   const sidebarItems = [
     { label: "Dashboard", icon: "home" },
     { label: "My Profile", icon: "user" },
+    { label: "Technical Skills", icon: "target" },
     { label: "Career Path", icon: "briefcase" },
     { label: "Internships", icon: "building" },
     { label: "Skill Matching", icon: "target" },
@@ -654,6 +656,10 @@ function StudentProfile({ onLogout }) {
         {/* PROFILE CONTENT */}
 
         <div className="profile-container">
+          {activeNav === "Technical Skills" ? (
+            <TechnicalSkills />
+          ) : (
+            <>
 
           {/* PAGE HEADING WITH ICON */}
 
@@ -997,6 +1003,8 @@ function StudentProfile({ onLogout }) {
 
           )}
 
+            </>
+          )}
         </div>
 
       </main>
