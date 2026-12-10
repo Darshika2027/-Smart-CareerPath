@@ -1,0 +1,1004 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap");
+
+.scp-admin {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f7fb;
+  color: #17243a;
+  font-family: "DM Sans", sans-serif;
+}
+
+.scp-admin * {
+  box-sizing: border-box;
+}
+
+.scp-sidebar {
+  width: 255px;
+  min-width: 255px;
+  min-height: 100vh;
+  background: #101c30;
+  color: #fff;
+  padding: 28px 18px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.scp-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 7px 38px;
+}
+
+.scp-brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #d5a64d;
+  color: #17243a;
+}
+
+.scp-brand strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -.4px;
+}
+
+.scp-brand span {
+  display: block;
+  margin-top: 4px;
+  color: #9aabc2;
+  font-size: 9px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.scp-side-label {
+  padding: 0 12px 12px;
+  color: #71839e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.scp-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  padding: 13px 14px;
+  margin-bottom: 7px;
+  border-radius: 9px;
+  color: #aab7c9;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.scp-nav-item.active {
+  color: #f2c66d;
+  background: #26344b;
+  font-weight: 700;
+}
+
+.scp-sidebar-bottom {
+  margin-top: auto;
+}
+
+.scp-admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-top: 1px solid #2a384c;
+  padding: 19px 5px;
+}
+
+.scp-avatar {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #17243a;
+  background: #d8b56d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.scp-admin-profile strong,
+.scp-admin-profile span {
+  display: block;
+}
+
+.scp-admin-profile strong {
+  font-size: 12px;
+}
+
+.scp-admin-profile span {
+  margin-top: 4px;
+  color: #91a1b7;
+  font-size: 11px;
+}
+
+.scp-logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 9px;
+  color: #aab7c9;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.scp-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 36px 25px;
+}
+
+.scp-topbar {
+  min-height: 91px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e7ebf1;
+  gap: 20px;
+}
+
+.scp-breadcrumb {
+  margin-bottom: 6px;
+  color: #8491a5;
+  font-size: 11px;
+}
+
+.scp-topbar h1 {
+  margin: 0;
+  color: #17243a;
+  font-size: 22px;
+  letter-spacing: -.6px;
+}
+
+.scp-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.scp-system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #65748b;
+  font-size: 11px;
+}
+
+.scp-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #27b77b;
+}
+
+.scp-icon-button {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e4e9f0;
+  border-radius: 9px;
+  color: #52647d;
+  background: white;
+  cursor: pointer;
+}
+
+.scp-welcome {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 25px 0;
+  padding: 27px 32px;
+  border-radius: 13px;
+  background: #172940;
+  color: white;
+  overflow: hidden;
+}
+
+.scp-eyebrow {
+  display: block;
+  color: #c49b4b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.scp-welcome h2 {
+  margin: 10px 0 7px;
+  font-size: 23px;
+  letter-spacing: -.6px;
+}
+
+.scp-welcome p {
+  margin: 0;
+  color: #bac6d4;
+  font-size: 12px;
+}
+
+.scp-welcome-icon {
+  width: 85px;
+  height: 85px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #45556a;
+  border-radius: 22px;
+  color: #d7b56d;
+  background: #243750;
+}
+
+.scp-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border: 1px solid #bde8d1;
+  border-radius: 8px;
+  background: #edfbf3;
+  color: #18784b;
+  font-size: 12px;
+}
+
+.scp-notice button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.scp-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.scp-stat-card {
+  min-height: 145px;
+  padding: 18px;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  background: white;
+}
+
+.scp-stat-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 13px;
+  border-radius: 9px;
+}
+
+.scp-stat-icon.blue { color: #3478d4; background: #eaf2ff; }
+.scp-stat-icon.green { color: #199765; background: #e8f8f0; }
+.scp-stat-icon.orange { color: #d28a29; background: #fff5e5; }
+.scp-stat-icon.gray { color: #77859a; background: #edf0f4; }
+
+.scp-stat-card > span {
+  display: block;
+  color: #69778d;
+  font-size: 11px;
+}
+
+.scp-stat-card > strong {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 25px;
+  letter-spacing: -.8px;
+}
+
+.scp-stat-card > small {
+  display: block;
+  margin-top: 3px;
+  color: #9aa5b4;
+  font-size: 10px;
+}
+
+.scp-content-card {
+  padding: 24px;
+  border: 1px solid #e8ecf2;
+  border-radius: 12px;
+  background: white;
+}
+
+.scp-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.scp-section-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -.3px;
+}
+
+.scp-section-heading p {
+  margin: 6px 0 0;
+  color: #8793a4;
+  font-size: 11px;
+}
+
+.scp-primary-button,
+.scp-secondary-button {
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.scp-primary-button {
+  border: 1px solid #172940;
+  color: white;
+  background: #172940;
+}
+
+.scp-primary-button:hover {
+  background: #263d5b;
+}
+
+.scp-secondary-button {
+  border: 1px solid #dce2eb;
+  color: #53637a;
+  background: white;
+}
+
+.scp-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 20px;
+}
+
+.scp-search {
+  height: 40px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid #e2e7ee;
+  border-radius: 8px;
+  color: #8996a8;
+}
+
+.scp-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #26364c;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+}
+
+.scp-filter {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid #e2e7ee;
+  border-radius: 8px;
+  color: #8490a2;
+}
+
+.scp-filter select {
+  max-width: 150px;
+  border: 0;
+  outline: 0;
+  color: #596981;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+}
+
+.scp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.scp-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.scp-table thead {
+  background: #f7f9fc;
+}
+
+.scp-table th {
+  padding: 13px 12px;
+  color: #8491a4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+
+.scp-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.scp-job-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 190px;
+}
+
+.scp-job-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #526f99;
+  background: #edf2f8;
+}
+
+.scp-job-cell strong,
+.scp-job-cell span,
+.scp-job-cell small {
+  display: block;
+}
+
+.scp-job-cell strong {
+  color: #27364b;
+  font-size: 11px;
+}
+
+.scp-job-cell span {
+  margin-top: 4px;
+  color: #7d8ba0;
+  font-size: 10px;
+}
+
+.scp-job-cell small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  color: #9ba6b5;
+  font-size: 9px;
+}
+
+.scp-category {
+  color: #5c6c83;
+  white-space: nowrap;
+}
+
+.scp-type,
+.scp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scp-type.demo { color: #5377a5; background: #edf4ff; }
+.scp-type.real { color: #14815b; background: #eaf8f1; }
+.scp-type.historical { color: #8b729c; background: #f5eff9; }
+
+.scp-status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.scp-status.published { color: #16835a; background: #eaf8f1; }
+.scp-status.draft { color: #b57b23; background: #fff6e7; }
+.scp-status.archived { color: #7d8999; background: #edf0f4; }
+
+.scp-date {
+  color: #8793a3;
+  white-space: nowrap;
+}
+
+.scp-actions-heading {
+  text-align: center;
+}
+
+.scp-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.scp-row-actions button {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #64758c;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scp-row-actions button:hover {
+  border-color: #e1e7ef;
+  color: #1d3b60;
+  background: #f4f7fb;
+}
+
+.scp-empty {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #a0acbb;
+}
+
+.scp-empty strong {
+  color: #53637a;
+  font-size: 13px;
+}
+
+.scp-empty span {
+  font-size: 11px;
+}
+
+.scp-table-footer {
+  padding-top: 17px;
+  color: #8c98a8;
+  font-size: 10px;
+}
+
+.scp-table-footer strong {
+  color: #53637a;
+}
+
+.scp-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px 2px 0;
+  color: #9aa5b3;
+  font-size: 10px;
+}
+
+.scp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(12, 23, 39, .62);
+  backdrop-filter: blur(3px);
+}
+
+.scp-modal {
+  width: min(650px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, .2);
+}
+
+.scp-form-modal {
+  width: min(760px, 100%);
+}
+
+.scp-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 24px 25px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.scp-modal-header h2 {
+  margin: 8px 0 5px;
+  color: #1c2d44;
+  font-size: 20px;
+}
+
+.scp-modal-header p {
+  margin: 0;
+  color: #8793a4;
+  font-size: 11px;
+}
+
+.scp-close-button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e7ebf0;
+  border-radius: 8px;
+  color: #65758a;
+  background: white;
+  cursor: pointer;
+}
+
+.scp-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+  padding: 23px 25px;
+}
+
+.scp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #4e5f76;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scp-field input,
+.scp-field select,
+.scp-field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 11px;
+  border: 1px solid #dfe5ed;
+  border-radius: 7px;
+  outline: none;
+  color: #27374d;
+  background: white;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.scp-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.scp-field input:focus,
+.scp-field select:focus,
+.scp-field textarea:focus {
+  border-color: #718db3;
+  box-shadow: 0 0 0 3px rgba(89, 125, 173, .1);
+}
+
+.scp-full {
+  grid-column: 1 / -1;
+}
+
+.scp-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scp-skill-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e4e9f0;
+  border-radius: 7px;
+  color: #69788d;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.scp-skill-option.selected {
+  border-color: #8da5c6;
+  color: #284c78;
+  background: #f0f5fb;
+}
+
+.scp-skill-option input {
+  width: 14px;
+  min-height: 14px;
+  accent-color: #263e5d;
+}
+
+.scp-form-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 25px 0;
+  padding: 11px;
+  border-radius: 7px;
+  color: #b34b4b;
+  background: #fff0f0;
+  font-size: 11px;
+}
+
+.scp-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 17px 25px 22px;
+  border-top: 1px solid #edf0f4;
+}
+
+.scp-detail-content {
+  padding: 22px 25px;
+}
+
+.scp-detail-tags {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.scp-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 17px;
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+
+.scp-detail-grid small,
+.scp-detail-grid strong {
+  display: block;
+}
+
+.scp-detail-grid small {
+  margin-bottom: 6px;
+  color: #8b97a7;
+  font-size: 10px;
+}
+
+.scp-detail-grid strong {
+  color: #33445a;
+  font-size: 11px;
+}
+
+.scp-detail-block {
+  margin-top: 21px;
+}
+
+.scp-detail-block h3 {
+  margin: 0 0 9px;
+  color: #34445a;
+  font-size: 12px;
+}
+
+.scp-detail-block p {
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.scp-detail-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.scp-detail-skills span {
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #486b94;
+  background: #eef4fb;
+  font-size: 10px;
+}
+
+.scp-detail-block a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: #3473b9;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+  .scp-sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .scp-main {
+    padding: 0 22px 22px;
+  }
+
+  .scp-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scp-content-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .scp-admin {
+    display: block;
+  }
+
+  .scp-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 13px 16px;
+  }
+
+  .scp-brand {
+    padding: 0;
+  }
+
+  .scp-side-label,
+  .scp-nav-item:not(.active),
+  .scp-sidebar-bottom {
+    display: none;
+  }
+
+  .scp-nav-item.active {
+    margin: 12px 0 0;
+  }
+
+  .scp-main {
+    padding: 0 14px 20px;
+  }
+
+  .scp-topbar {
+    min-height: 76px;
+  }
+
+  .scp-topbar h1 {
+    font-size: 18px;
+  }
+
+  .scp-system-status {
+    display: none;
+  }
+
+  .scp-welcome {
+    min-height: 130px;
+    padding: 20px;
+  }
+
+  .scp-welcome h2 {
+    font-size: 18px;
+  }
+
+  .scp-welcome p {
+    max-width: 270px;
+    line-height: 1.6;
+  }
+
+  .scp-welcome-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+  }
+
+  .scp-stat-grid {
+    gap: 10px;
+  }
+
+  .scp-stat-card {
+    min-height: 130px;
+    padding: 13px;
+  }
+
+  .scp-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .scp-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .scp-search,
+  .scp-filter {
+    width: 100%;
+  }
+
+  .scp-filter select {
+    max-width: none;
+    flex: 1;
+  }
+
+  .scp-table {
+    min-width: 760px;
+  }
+
+  .scp-content-card {
+    padding: 14px;
+  }
+
+  .scp-footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .scp-stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scp-welcome-icon {
+    display: none;
+  }
+
+  .scp-form-grid {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .scp-full {
+    grid-column: auto;
+  }
+
+  .scp-skill-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .scp-modal-backdrop {
+    padding: 9px;
+  }
+
+  .scp-modal {
+    max-height: calc(100vh - 18px);
+  }
+
+  .scp-modal-header,
+  .scp-detail-content {
+    padding: 18px;
+  }
+
+  .scp-modal-footer {
+    padding: 15px 18px;
+  }
+
+  .scp-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

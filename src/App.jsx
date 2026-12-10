@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import {
 import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
+import AdminInternships from "./pages/AdminInternships";
 
 import "./App.css";
 
@@ -85,16 +86,11 @@ function App() {
 
     // CHECK AUTHENTICATED USER ROLE
   useEffect(() => {
-    if (!authReady) return;
-
-    if (!session) return;
-
-    // Do not redirect while resetting the password
-    if (currentScreen === "reset") return;
+    if (!authReady || !session || currentScreen === "reset") return;
 
     let isActive = true;
 
-    async function verifyStudentRole() {
+    async function verifyAccountRole() {
       try {
         const { data, error } = await supabase
           .from("profiles")
@@ -104,59 +100,40 @@ function App() {
 
         if (!isActive) return;
 
-        // Handle network or database errors
-        if (error) {
-          await supabase.auth.signOut();
+        if (error) throw error;
 
-          if (isActive) {
-            setCurrentScreen("login");
-            setMessageType("error");
-            setMessage(
-              "Unable to verify your account role. Please try again."
-            );
-          }
+        const role = data?.role?.toLowerCase();
 
+        if (role === "admin") {
+          setCurrentScreen("admin");
+          setMessage("");
           return;
         }
 
-        // Deny access if the user has no valid Student role
-        if (!data || data.role?.toLowerCase() !== "student") {
-          await supabase.auth.signOut();
-
-          if (isActive) {
-            setCurrentScreen("login");
-            setMessageType("error");
-            setMessage(
-              "Your account does not have student access."
-            );
-          }
-
-          return;
-        }
-
-        // Allow verified Students to access the Student interface
-        if (isActive) {
+        if (role === "student") {
           setCurrentScreen("profile");
           setMessage("");
+          return;
         }
-      } catch (error) {
-        if (!isActive) return;
 
         await supabase.auth.signOut();
 
         if (isActive) {
           setCurrentScreen("login");
           setMessageType("error");
-          setMessage(
-            "Unable to verify your account role. Please try again."
-          );
+          setMessage("Your account does not have an authorized role.");
         }
+      } catch (error) {
+        if (!isActive) return;
 
-        console.error("Role verification error:", error);
+        await supabase.auth.signOut();
+        setCurrentScreen("login");
+        setMessageType("error");
+        setMessage(error.message || "Unable to verify your account role.");
       }
     }
 
-    verifyStudentRole();
+    verifyAccountRole();
 
     return () => {
       isActive = false;
@@ -367,6 +344,9 @@ function App() {
     setCurrentScreen("register");
   }
 
+  if (currentScreen === "admin") {
+    return <AdminInternships onLogout={handleLogout} />;
+  }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
   }
@@ -592,7 +572,7 @@ function App() {
               </div>
 
               <p className="register-prompt">
-                Don’t have an account?
+                Donâ€™t have an account?
 
                 <a
                   href="#register"
@@ -839,8 +819,8 @@ function App() {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          © 2026 Smart CareerPath.{" "}
-          <strong>Learn • Improve • Grow</strong>
+          Â© 2026 Smart CareerPath.{" "}
+          <strong>Learn â€¢ Improve â€¢ Grow</strong>
         </footer>
       </section>
     </main>
