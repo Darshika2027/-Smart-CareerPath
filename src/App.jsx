@@ -20,6 +20,7 @@ import {
 import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
+import AdminSkills from "./pages/AdminSkills";
 
 import "./App.css";
 
@@ -120,40 +121,41 @@ function App() {
         }
 
         // Deny access if the user has no valid Student role
-        if (!data || data.role?.toLowerCase() !== "student") {
-          await supabase.auth.signOut();
+      // Allow Student and Administrator
+const role = data?.role?.toLowerCase();
 
-          if (isActive) {
-            setCurrentScreen("login");
-            setMessageType("error");
-            setMessage(
-              "Your account does not have student access."
-            );
-          }
+if (!data || !["student", "administrator"].includes(role)) {
+  await supabase.auth.signOut();
 
-          return;
-        }
+  if (isActive) {
+    setCurrentScreen("login");
+    setMessageType("error");
+    setMessage("Your account does not have valid access.");
+  }
+  return;
+}
 
-        // Allow verified Students to access the Student interface
-        if (isActive) {
-          setCurrentScreen("profile");
-          setMessage("");
-        }
-      } catch (error) {
-        if (!isActive) return;
+// Redirect according to user role
+if (isActive) {
+  setCurrentScreen(
+    role === "administrator" ? "admin-skills" : "profile"
+  );
+  setMessage("");
+}
 
-        await supabase.auth.signOut();
+} catch (error) {
+  if (!isActive) return;
 
-        if (isActive) {
-          setCurrentScreen("login");
-          setMessageType("error");
-          setMessage(
-            "Unable to verify your account role. Please try again."
-          );
-        }
+  await supabase.auth.signOut();
 
-        console.error("Role verification error:", error);
-      }
+  if (isActive) {
+    setCurrentScreen("login");
+    setMessageType("error");
+    setMessage("Unable to verify your account role. Please try again.");
+  }
+
+  console.error("Role verification error:", error);
+}
     }
 
     verifyStudentRole();
@@ -366,6 +368,9 @@ function App() {
     setMessage("");
     setCurrentScreen("register");
   }
+  if (currentScreen === "admin-skills") {
+  return <AdminSkills onLogout={handleLogout} />;
+}
 
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
