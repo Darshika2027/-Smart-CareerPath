@@ -1,311 +1,346 @@
-﻿import { useMemo, useState } from "react";
+﻿import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, Plus, Search, RefreshCw, Pencil, Archive,
   Send, Eye, X, BriefcaseBusiness, Users, FileText,
-  CheckCircle2, AlertCircle, LogOut, MapPin, ExternalLink,
-  Clock3, Filter, Building2, CalendarDays, ChevronDown,
-  RotateCcw, Trash2, Code2
+  CheckCircle2, AlertCircle, LogOut, MapPin, ExternalLink
 } from "lucide-react";
+import { supabase } from "../lib/supabaseClient";
 import "./AdminInternships.css";
 
-const categories = [
-  { id: "frontend", name: "Frontend Developer" },
-  { id: "uiux", name: "UI/UX Designer" },
-  { id: "qa", name: "QA Engineer" }
-];
-
-const skillOptions = [
-  { id: "html", name: "HTML" },
-  { id: "css", name: "CSS" },
-  { id: "javascript", name: "JavaScript" },
-  { id: "react", name: "React" },
-  { id: "figma", name: "Figma" },
-  { id: "wireframing", name: "Wireframing" },
-  { id: "prototyping", name: "Prototyping" },
-  { id: "testing", name: "Software Testing" },
-  { id: "selenium", name: "Selenium" },
-  { id: "sql", name: "SQL" }
-];
-
-const initialInternships = [
-  {
-    id: 1,
-    title: "Frontend Developer Intern",
-    organization: "Tech Solutions",
-    category_id: "frontend",
-    location: "Colombo, Sri Lanka",
-    listing_type: "Demo",
-    publication_status: "Published",
-    description: "Work with modern frontend technologies and develop responsive web applications.",
-    source_url: "",
-    verification_details: "",
-    skill_ids: ["html", "css", "javascript", "react"],
-    created_at: "2026-12-01"
-  },
-  {
-    id: 2,
-    title: "UI/UX Design Internship",
-    organization: "Creative Digital",
-    category_id: "uiux",
-    location: "Remote",
-    listing_type: "Demo",
-    publication_status: "Draft",
-    description: "Learn user research, wireframing and interface design.",
-    source_url: "",
-    verification_details: "",
-    skill_ids: ["figma", "wireframing", "prototyping"],
-    created_at: "2026-12-03"
-  },
-  {
-    id: 3,
-    title: "Software QA Intern",
-    organization: "Quality Labs",
-    category_id: "qa",
-    location: "Galle, Sri Lanka",
-    listing_type: "Demo",
-    publication_status: "Published",
-    description: "Gain practical experience in software testing and quality assurance.",
-    source_url: "",
-    verification_details: "",
-    skill_ids: ["testing", "selenium", "sql"],
-    created_at: "2026-12-05"
-  },
-  {
-    id: 4,
-    title: "Junior React Developer",
-    organization: "Digital Innovations",
-    category_id: "frontend",
-    location: "Remote",
-    listing_type: "Historical",
-    publication_status: "Archived",
-    description: "Historical sample internship opportunity.",
-    source_url: "",
-    verification_details: "",
-    skill_ids: ["react", "javascript"],
-    created_at: "2026-11-20"
-  }
-];
-
-const emptyForm = {
+const EMPTY_FORM = {
   title: "",
   organization: "",
-  category_id: "",
+  career_category_id: "",
+  description: "",
   location: "",
   listing_type: "Demo",
   publication_status: "Draft",
-  description: "",
   source_url: "",
   verification_details: "",
-  skill_ids: []
+  skillIds: []
 };
 
-function formatDate(date) {
-  if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
-  });
-}
-
 export default function AdminInternships({ onLogout }) {
-  const [internships, setInternships] = useState(initialInternships);
+  const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [skills, setSkills] = useState([]);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [editingId, setEditingId] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
-  const [modal, setModal] = useState("");
-  const [selected, setSelected] = useState(null);
-  const [form, setForm] = useState(emptyForm);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [detailItem, setDetailItem] = useState(null);
 
-  const counts = useMemo(() => ({
-    total: internships.length,
-    published: internships.filter(x => x.publication_status === "Published").length,
-    draft: internships.filter(x => x.publication_status === "Draft").length,
-    archived: internships.filter(x => x.publication_status === "Archived").length
-  }), [internships]);
+  const notify = (text, type = "success") => {
+    setMessage(text);
+    setMessageType(type);
+  };
 
-  const filtered = useMemo(() => internships.filter(item => {
-    const term = search.toLowerCase();
-    const matchesSearch =
-      item.title.toLowerCase().includes(term) ||
-      item.organization.toLowerCase().includes(term) ||
-      item.location.toLowerCase().includes(term);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setMessage("");
 
-    return matchesSearch &&
-      (statusFilter === "All" || item.publication_status === statusFilter) &&
-      (typeFilter === "All" || item.listing_type === typeFilter);
-  }), [internships, search, statusFilter, typeFilter]);
+    try {
+      const [internshipResult, categoryResult, skillResult] = await Promise.all([
+        supabase
+          .from("internships")
+          .select(`
+            *,
+            career_categories ( id, name ),
+            internship_skills (
+              skill_id,
+              skills ( id, name )
+            )
+          `)
+          .order("created_at", { ascending: false }),
 
-  function openCreate() {
-    setSelected(null);
-    setForm(emptyForm);
-    setError("");
-    setModal("form");
-  }
+        supabase
+          .from("career_categories")
+          .select("id,name")
+          .eq("is_active", true)
+          .order("name"),
 
-  function openEdit(item) {
-    setSelected(item);
-    setForm({
-      ...item,
-      skill_ids: [...item.skill_ids]
+        supabase
+          .from("skills")
+          .select("id,name")
+          .order("name")
+      ]);
+
+      if (internshipResult.error) throw internshipResult.error;
+      if (categoryResult.error) throw categoryResult.error;
+      if (skillResult.error) throw skillResult.error;
+
+      setItems(internshipResult.data || []);
+      setCategories(categoryResult.data || []);
+      setSkills(skillResult.data || []);
+    } catch (error) {
+      notify(error.message || "Unable to load internship data.", "error");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const text = `${item.title} ${item.organization} ${item.location || ""}`.toLowerCase();
+      const matchesSearch = text.includes(search.toLowerCase());
+      const matchesStatus = statusFilter === "All" || item.publication_status === statusFilter;
+      const matchesType = typeFilter === "All" || item.listing_type === typeFilter;
+      return matchesSearch && matchesStatus && matchesType;
     });
-    setError("");
-    setModal("form");
-  }
+  }, [items, search, statusFilter, typeFilter]);
 
-  function updateField(field, value) {
+  const stats = useMemo(() => ({
+    total: items.length,
+    draft: items.filter(x => x.publication_status === "Draft").length,
+    published: items.filter(x => x.publication_status === "Published").length,
+    archived: items.filter(x => x.publication_status === "Archived").length
+  }), [items]);
+
+  const updateForm = (field, value) => {
     setForm(previous => ({ ...previous, [field]: value }));
-  }
+  };
 
-  function toggleSkill(id) {
-    setForm(previous => ({
-      ...previous,
-      skill_ids: previous.skill_ids.includes(id)
-        ? previous.skill_ids.filter(x => x !== id)
-        : [...previous.skill_ids, id]
-    }));
-  }
+  const openCreate = () => {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setShowForm(true);
+    setMessage("");
+  };
 
-  function saveInternship(event) {
-    event.preventDefault();
-    setError("");
-    setNotice("");
+  const openEdit = (item) => {
+    setEditingId(item.id);
+    setForm({
+      title: item.title || "",
+      organization: item.organization || "",
+      career_category_id: item.career_category_id || "",
+      description: item.description || "",
+      location: item.location || "",
+      listing_type: item.listing_type || "Demo",
+      publication_status: item.publication_status || "Draft",
+      source_url: item.source_url || "",
+      verification_details: item.verification_details || "",
+      skillIds: (item.internship_skills || []).map(x => x.skill_id)
+    });
+    setShowForm(true);
+    setMessage("");
+  };
 
-    if (!form.title.trim() || !form.organization.trim() ||
-        !form.category_id || !form.description.trim()) {
-      setError("Please complete all required fields.");
-      return;
+  const validate = () => {
+    if (!form.title.trim()) return "Internship title is required.";
+    if (!form.organization.trim()) return "Organization name is required.";
+    if (!form.career_category_id) return "Select a career category.";
+    if (!form.description.trim()) return "Description is required.";
+    if (!["Demo", "Real", "Historical"].includes(form.listing_type)) {
+      return "Select a valid listing type.";
     }
-
-    if (form.publication_status === "Published" && form.skill_ids.length === 0) {
-      setError("Select at least one required skill before publishing.");
-      return;
+    if (!["Draft", "Published", "Archived"].includes(form.publication_status)) {
+      return "Select a valid publication status.";
     }
-
-    if (form.listing_type === "Real" &&
-        form.publication_status === "Published") {
+    if (form.publication_status === "Published" && form.skillIds.length === 0) {
+      return "At least one required skill is needed before publishing.";
+    }
+    if (form.listing_type === "Real" && form.publication_status === "Published") {
       if (!form.source_url.trim() || !form.verification_details.trim()) {
-        setError("Real internship listings require a source URL and verification details.");
-        return;
+        return "Published Real listings need a source URL and verification details.";
       }
-
+    }
+    if (form.source_url.trim()) {
       try {
         const url = new URL(form.source_url);
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid protocol");
-        }
+        if (!["http:", "https:"].includes(url.protocol)) throw new Error();
       } catch {
-        setError("Enter a valid HTTP or HTTPS source URL.");
-        return;
+        return "Enter a valid HTTP or HTTPS source URL.";
       }
     }
+    return "";
+  };
 
-    if (selected) {
-      setInternships(previous =>
-        previous.map(item =>
-          item.id === selected.id
-            ? { ...form, id: selected.id, created_at: selected.created_at }
-            : item
-        )
-      );
-      setNotice("Internship updated successfully.");
-    } else {
-      setInternships(previous => [
-        {
-          ...form,
-          id: Date.now(),
-          created_at: new Date().toISOString()
-        },
-        ...previous
-      ]);
-      setNotice("Internship created successfully.");
-    }
+  const saveInternship = async (event) => {
+    event.preventDefault();
+    const validationError = validate();
 
-    setModal("");
-  }
-
-  function changeStatus(item, status) {
-    if (status === "Published") {
-      if (!item.title || !item.organization ||
-          !item.category_id || !item.description ||
-          item.skill_ids.length === 0) {
-        setNotice("Complete mandatory fields and required skills before publishing.");
-        return;
-      }
-
-      if (item.listing_type === "Real" &&
-          (!item.source_url || !item.verification_details)) {
-        setNotice("Real listings require source and verification details.");
-        return;
-      }
-    }
-
-    if (status === "Archived" &&
-        !window.confirm("Are you sure you want to archive this internship?")) {
+    if (validationError) {
+      notify(validationError, "error");
       return;
     }
 
-    setInternships(previous =>
-      previous.map(x =>
-        x.id === item.id
-          ? { ...x, publication_status: status }
-          : x
-      )
+    setSaving(true);
+    setMessage("");
+
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) {
+        throw new Error("Your session has expired. Please log in again.");
+      }
+
+      const payload = {
+        title: form.title.trim(),
+        organization: form.organization.trim(),
+        career_category_id: form.career_category_id,
+        description: form.description.trim(),
+        location: form.location.trim() || null,
+        listing_type: form.listing_type,
+        publication_status: form.publication_status,
+        source_url: form.source_url.trim() || null,
+        verification_details: form.verification_details.trim() || null
+      };
+
+      let internshipId = editingId;
+
+      if (editingId) {
+        const { error } = await supabase
+          .from("internships")
+          .update(payload)
+          .eq("id", editingId);
+
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase
+          .from("internships")
+          .insert({ ...payload, created_by: authData.user.id })
+          .select("id")
+          .single();
+
+        if (error) throw error;
+        internshipId = data.id;
+      }
+
+      // Replace associations only after validating skill IDs.
+      const validSkillIds = new Set(skills.map(s => s.id));
+      if (form.skillIds.some(id => !validSkillIds.has(id))) {
+        throw new Error("One or more selected skills are invalid. Reload and try again.");
+      }
+
+      const { error: deleteError } = await supabase
+        .from("internship_skills")
+        .delete()
+        .eq("internship_id", internshipId);
+
+      if (deleteError) throw deleteError;
+
+      if (form.skillIds.length > 0) {
+        const rows = [...new Set(form.skillIds)].map(skill_id => ({
+          internship_id: internshipId,
+          skill_id
+        }));
+
+        const { error: insertError } = await supabase
+          .from("internship_skills")
+          .insert(rows);
+
+        if (insertError) {
+          notify(
+            "Internship was saved, but skill associations could not be updated. Please retry editing the record.",
+            "error"
+          );
+          await loadData();
+          return;
+        }
+      }
+
+      notify(editingId ? "Internship updated successfully." : "Internship created successfully.");
+      setShowForm(false);
+      setEditingId(null);
+      setForm(EMPTY_FORM);
+      await loadData();
+    } catch (error) {
+      notify(error.message || "Unable to save internship.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const changeStatus = async (item, newStatus) => {
+    const action = newStatus === "Archived" ? "archive" : "publish";
+    const confirmation = window.confirm(
+      newStatus === "Archived"
+        ? `Archive "${item.title}"? It will be hidden from student listings.`
+        : `Publish "${item.title}"? Students will be able to view it.`
     );
 
-    setModal("");
-    setNotice(`Internship ${status.toLowerCase()} successfully.`);
-  }
+    if (!confirmation) return;
 
-  function showDetails(item) {
-    setSelected(item);
-    setModal("view");
-  }
+    if (newStatus === "Published") {
+      const currentSkills = (item.internship_skills || []).length;
+      if (currentSkills < 1) {
+        notify("Add at least one required skill before publishing.", "error");
+        return;
+      }
+      if (!item.title || !item.organization || !item.description || !item.career_category_id) {
+        notify("Complete the required internship information before publishing.", "error");
+        return;
+      }
+      if (item.listing_type === "Real" && (!item.source_url || !item.verification_details)) {
+        notify("Real listings require a source URL and verification details.", "error");
+        return;
+      }
+    }
 
-  const categoryName = id =>
-    categories.find(x => x.id === id)?.name || "Uncategorized";
+    try {
+      const { error } = await supabase
+        .from("internships")
+        .update({ publication_status: newStatus })
+        .eq("id", item.id);
+
+      if (error) throw error;
+
+      notify(`Internship ${action === "archive" ? "archived" : "published"} successfully.`);
+      await loadData();
+    } catch (error) {
+      notify(error.message || `Unable to ${action} internship.`, "error");
+    }
+  };
+
+  const restoreDraft = async (item) => {
+    const { error } = await supabase
+      .from("internships")
+      .update({ publication_status: "Draft" })
+      .eq("id", item.id);
+
+    if (error) {
+      notify(error.message || "Unable to restore internship.", "error");
+      return;
+    }
+
+    notify("Internship restored as Draft.");
+    await loadData();
+  };
+
+  const statusClass = (status) => status.toLowerCase();
 
   return (
-    <div className="scp-admin">
+    <main className="scp-admin">
       <aside className="scp-sidebar">
         <div className="scp-brand">
-          <div className="scp-brand-icon"><BriefcaseBusiness size={23} /></div>
+          <div className="scp-brand-mark">SC</div>
           <div>
-            <strong>SmartCareerPath</strong>
-            <span>ADMINISTRATION</span>
+            <strong>Smart CareerPath</strong>
+            <small>ADMINISTRATION</small>
           </div>
         </div>
 
         <div className="scp-side-label">WORKSPACE</div>
-
-        <button className="scp-nav-item">
+        <div className="scp-side-active">
           <LayoutDashboard size={18} />
-          Dashboard
-        </button>
+          <span>Internship Management</span>
+        </div>
 
-        <button className="scp-nav-item active">
-          <BriefcaseBusiness size={18} />
-          Internship Management
-        </button>
-
-        <button className="scp-nav-item">
-          <Users size={18} />
-          Students
-        </button>
-
-        <button className="scp-nav-item">
-          <FileText size={18} />
-          Reports
-        </button>
-
-        <div className="scp-sidebar-bottom">
+        <div className="scp-side-bottom">
           <div className="scp-admin-profile">
-            <div className="scp-avatar">AD</div>
+            <div className="scp-avatar">A</div>
             <div>
               <strong>Administrator</strong>
-              <span>System Admin</span>
+              <small>Management access</small>
             </div>
           </div>
           <button className="scp-logout" onClick={onLogout}>
@@ -314,83 +349,57 @@ export default function AdminInternships({ onLogout }) {
         </div>
       </aside>
 
-      <main className="scp-main">
+      <section className="scp-main">
         <header className="scp-topbar">
           <div>
-            <div className="scp-breadcrumb">Workspace / Internship Management</div>
+            <span className="scp-eyebrow">ADMIN WORKSPACE / SCP-15</span>
             <h1>Internship Management</h1>
+            <p>Create, manage and publish internship opportunities.</p>
           </div>
-          <div className="scp-top-actions">
-            <span className="scp-system-status">
-              <span className="scp-status-dot"></span>
-              System ready
-            </span>
-            <button className="scp-icon-button" onClick={() => {
-              setSearch("");
-              setStatusFilter("All");
-              setTypeFilter("All");
-            }} title="Reset filters">
-              <RefreshCw size={18} />
-            </button>
-          </div>
+          <button className="scp-primary" onClick={openCreate}>
+            <Plus size={18} /> Add Internship
+          </button>
         </header>
 
-        <section className="scp-welcome">
-          <div>
-            <span className="scp-eyebrow">ADMINISTRATOR WORKSPACE</span>
-            <h2>Manage Internship Opportunities</h2>
-            <p>Create, review, publish and manage internship opportunities for students.</p>
-          </div>
-          <div className="scp-welcome-icon"><BriefcaseBusiness size={43} /></div>
-        </section>
-
-        {notice && (
-          <div className="scp-notice">
-            <CheckCircle2 size={18} />
-            <span>{notice}</span>
-            <button onClick={() => setNotice("")}><X size={17} /></button>
+        {message && (
+          <div className={`scp-alert ${messageType}`} role="status">
+            {messageType === "success" ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+            <span>{message}</span>
+            <button onClick={() => setMessage("")} aria-label="Close message"><X size={16} /></button>
           </div>
         )}
 
-        <section className="scp-stat-grid">
+        <div className="scp-stat-grid">
           <div className="scp-stat-card">
-            <div className="scp-stat-icon blue"><BriefcaseBusiness size={21} /></div>
-            <span>Total Opportunities</span>
-            <strong>{counts.total}</strong>
-            <small>All internship records</small>
+            <span className="scp-stat-icon blue"><BriefcaseBusiness size={20} /></span>
+            <div><small>Total Opportunities</small><strong>{stats.total}</strong></div>
           </div>
           <div className="scp-stat-card">
-            <div className="scp-stat-icon green"><CheckCircle2 size={21} /></div>
-            <span>Published</span>
-            <strong>{counts.published}</strong>
-            <small>Available opportunities</small>
+            <span className="scp-stat-icon amber"><FileText size={20} /></span>
+            <div><small>Draft</small><strong>{stats.draft}</strong></div>
           </div>
           <div className="scp-stat-card">
-            <div className="scp-stat-icon orange"><Clock3 size={21} /></div>
-            <span>Drafts</span>
-            <strong>{counts.draft}</strong>
-            <small>Waiting for publication</small>
+            <span className="scp-stat-icon green"><CheckCircle2 size={20} /></span>
+            <div><small>Published</small><strong>{stats.published}</strong></div>
           </div>
           <div className="scp-stat-card">
-            <div className="scp-stat-icon gray"><Archive size={21} /></div>
-            <span>Archived</span>
-            <strong>{counts.archived}</strong>
-            <small>Inactive records</small>
+            <span className="scp-stat-icon gray"><Archive size={20} /></span>
+            <div><small>Archived</small><strong>{stats.archived}</strong></div>
           </div>
-        </section>
+        </div>
 
         <section className="scp-content-card">
-          <div className="scp-section-heading">
+          <div className="scp-list-heading">
             <div>
               <h2>Internship Opportunities</h2>
-              <p>View and manage all internship listings.</p>
+              <p>Manage internship information and publication status.</p>
             </div>
-            <button className="scp-primary-button" onClick={openCreate}>
-              <Plus size={18} /> Create Internship
+            <button className="scp-refresh" onClick={loadData} disabled={loading}>
+              <RefreshCw size={16} className={loading ? "scp-spin" : ""} /> Refresh
             </button>
           </div>
 
-          <div className="scp-toolbar">
+          <div className="scp-filters">
             <div className="scp-search">
               <Search size={18} />
               <input
@@ -400,146 +409,126 @@ export default function AdminInternships({ onLogout }) {
               />
             </div>
 
-            <div className="scp-filter">
-              <Filter size={16} />
-              <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                <option value="All">All statuses</option>
-                <option value="Draft">Draft</option>
-                <option value="Published">Published</option>
-                <option value="Archived">Archived</option>
-              </select>
-            </div>
+            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+              <option>All</option>
+              <option>Draft</option>
+              <option>Published</option>
+              <option>Archived</option>
+            </select>
 
-            <div className="scp-filter">
-              <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
-                <option value="All">All listing types</option>
-                <option value="Demo">Demo</option>
-                <option value="Real">Real</option>
-                <option value="Historical">Historical</option>
-              </select>
-            </div>
+            <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+              <option>All</option>
+              <option>Demo</option>
+              <option>Real</option>
+              <option>Historical</option>
+            </select>
           </div>
 
-          <div className="scp-table-wrap">
-            <table className="scp-table">
-              <thead>
-                <tr>
-                  <th>INTERNSHIP</th>
-                  <th>CAREER CATEGORY</th>
-                  <th>TYPE</th>
-                  <th>STATUS</th>
-                  <th>CREATED</th>
-                  <th className="scp-actions-heading">ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map(item => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="scp-job-cell">
-                        <div className="scp-job-icon"><Building2 size={19} /></div>
-                        <div>
-                          <strong>{item.title}</strong>
-                          <span>{item.organization}</span>
-                          <small><MapPin size={12} /> {item.location || "Location not specified"}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td><span className="scp-category">{categoryName(item.category_id)}</span></td>
-                    <td><span className={`scp-type ${item.listing_type.toLowerCase()}`}>{item.listing_type}</span></td>
-                    <td>
-                      <span className={`scp-status ${item.publication_status.toLowerCase()}`}>
-                        <span></span>{item.publication_status}
-                      </span>
-                    </td>
-                    <td className="scp-date">{formatDate(item.created_at)}</td>
-                    <td>
-                      <div className="scp-row-actions">
-                        <button title="View" onClick={() => showDetails(item)}><Eye size={16} /></button>
-                        <button title="Edit" onClick={() => openEdit(item)}><Pencil size={16} /></button>
-                        {item.publication_status === "Draft" && (
-                          <button title="Publish" onClick={() => changeStatus(item, "Published")}><Send size={16} /></button>
-                        )}
-                        {item.publication_status === "Published" && (
-                          <button title="Archive" onClick={() => changeStatus(item, "Archived")}><Archive size={16} /></button>
-                        )}
-                        {item.publication_status === "Archived" && (
-                          <button title="Restore to Draft" onClick={() => changeStatus(item, "Draft")}><RotateCcw size={16} /></button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {filtered.length === 0 && (
+          {loading ? (
+            <div className="scp-empty">Loading internship records...</div>
+          ) : filteredItems.length === 0 ? (
+            <div className="scp-empty">
+              <BriefcaseBusiness size={35} />
+              <strong>No internship opportunities found</strong>
+              <span>Create an internship or change your filters.</span>
+              <button className="scp-primary" onClick={openCreate}><Plus size={17} /> Add Internship</button>
+            </div>
+          ) : (
+            <div className="scp-table-wrap">
+              <table className="scp-table">
+                <thead>
                   <tr>
-                    <td colSpan="6">
-                      <div className="scp-empty">
-                        <BriefcaseBusiness size={35} />
-                        <strong>No internships found</strong>
-                        <span>Try changing your search or filters.</span>
-                      </div>
-                    </td>
+                    <th>INTERNSHIP</th>
+                    <th>CAREER CATEGORY</th>
+                    <th>TYPE</th>
+                    <th>STATUS</th>
+                    <th>REQUIRED SKILLS</th>
+                    <th>ACTIONS</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="scp-table-footer">
-            Showing <strong>{filtered.length}</strong> of <strong>{internships.length}</strong> opportunities
-          </div>
+                </thead>
+                <tbody>
+                  {filteredItems.map(item => (
+                    <tr key={item.id}>
+                      <td>
+                        <strong className="scp-job-title">{item.title}</strong>
+                        <span className="scp-organization">{item.organization}</span>
+                        {item.location && <span className="scp-location"><MapPin size={12} /> {item.location}</span>}
+                      </td>
+                      <td>{item.career_categories?.name || "—"}</td>
+                      <td><span className={`scp-type ${item.listing_type.toLowerCase()}`}>{item.listing_type}</span></td>
+                      <td><span className={`scp-status ${statusClass(item.publication_status)}`}>{item.publication_status}</span></td>
+                      <td>{(item.internship_skills || []).length} skills</td>
+                      <td>
+                        <div className="scp-actions">
+                          <button title="View details" onClick={() => setDetailItem(item)}><Eye size={16} /></button>
+                          <button title="Edit" onClick={() => openEdit(item)}><Pencil size={16} /></button>
+                          {item.publication_status !== "Published" && item.publication_status !== "Archived" && (
+                            <button title="Publish" onClick={() => changeStatus(item, "Published")}><Send size={16} /></button>
+                          )}
+                          {item.publication_status !== "Archived" && (
+                            <button title="Archive" onClick={() => changeStatus(item, "Archived")}><Archive size={16} /></button>
+                          )}
+                          {item.publication_status === "Archived" && (
+                            <button title="Restore as Draft" onClick={() => restoreDraft(item)}><RefreshCw size={16} /></button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
         <footer className="scp-footer">
-          <span>© 2026 SmartCareerPath. Administrator Workspace.</span>
-          <span>SCP-15 · Internship Management</span>
+          <span>Smart CareerPath Administration</span>
+          <span>Internship Management · SCP-15</span>
         </footer>
-      </main>
+      </section>
 
-      {modal === "form" && (
+      {showForm && (
         <div className="scp-modal-backdrop" onMouseDown={e => {
-          if (e.target === e.currentTarget) setModal("");
+          if (e.target === e.currentTarget && !saving) setShowForm(false);
         }}>
-          <div className="scp-modal scp-form-modal">
-            <div className="scp-modal-header">
+          <section className="scp-modal">
+            <header className="scp-modal-header">
               <div>
                 <span className="scp-eyebrow">INTERNSHIP DETAILS</span>
-                <h2>{selected ? "Edit Internship" : "Create Internship"}</h2>
-                <p>Enter the opportunity information below.</p>
+                <h2>{editingId ? "Edit Internship" : "Create Internship"}</h2>
+                <p>Enter accurate information for this opportunity.</p>
               </div>
-              <button className="scp-close-button" onClick={() => setModal("")}><X /></button>
-            </div>
+              <button className="scp-close" onClick={() => setShowForm(false)} disabled={saving}><X /></button>
+            </header>
 
             <form onSubmit={saveInternship}>
-              {error && <div className="scp-form-error"><AlertCircle size={17} />{error}</div>}
-
               <div className="scp-form-grid">
-                <label className="scp-field scp-full">
+                <label className="scp-field">
                   Internship Title *
-                  <input value={form.title} onChange={e => updateField("title", e.target.value)} placeholder="e.g. Frontend Developer Intern" />
+                  <input value={form.title} onChange={e => updateForm("title", e.target.value)} placeholder="e.g. Frontend Developer Intern" required />
                 </label>
 
                 <label className="scp-field">
                   Organization *
-                  <input value={form.organization} onChange={e => updateField("organization", e.target.value)} placeholder="Company name" />
+                  <input value={form.organization} onChange={e => updateForm("organization", e.target.value)} placeholder="Company or organization name" required />
                 </label>
 
                 <label className="scp-field">
                   Career Category *
-                  <select value={form.category_id} onChange={e => updateField("category_id", e.target.value)}>
-                    <option value="">Select category</option>
-                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <select value={form.career_category_id} onChange={e => updateForm("career_category_id", e.target.value)} required>
+                    <option value="">Select career category</option>
+                    {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                   </select>
                 </label>
 
                 <label className="scp-field">
                   Location
-                  <input value={form.location} onChange={e => updateField("location", e.target.value)} placeholder="Colombo / Remote" />
+                  <input value={form.location} onChange={e => updateForm("location", e.target.value)} placeholder="e.g. Colombo / Remote" />
                 </label>
 
                 <label className="scp-field">
                   Listing Type *
-                  <select value={form.listing_type} onChange={e => updateField("listing_type", e.target.value)}>
+                  <select value={form.listing_type} onChange={e => updateForm("listing_type", e.target.value)}>
                     <option>Demo</option>
                     <option>Real</option>
                     <option>Historical</option>
@@ -548,7 +537,7 @@ export default function AdminInternships({ onLogout }) {
 
                 <label className="scp-field">
                   Publication Status *
-                  <select value={form.publication_status} onChange={e => updateField("publication_status", e.target.value)}>
+                  <select value={form.publication_status} onChange={e => updateForm("publication_status", e.target.value)}>
                     <option>Draft</option>
                     <option>Published</option>
                     <option>Archived</option>
@@ -557,111 +546,98 @@ export default function AdminInternships({ onLogout }) {
 
                 <label className="scp-field scp-full">
                   Description *
-                  <textarea rows="4" value={form.description} onChange={e => updateField("description", e.target.value)} placeholder="Describe the internship opportunity..." />
+                  <textarea rows="4" value={form.description} onChange={e => updateForm("description", e.target.value)} placeholder="Describe the internship opportunity..." required />
                 </label>
 
+                <label className="scp-field scp-full">
+                  Source URL
+                  <input type="url" value={form.source_url} onChange={e => updateForm("source_url", e.target.value)} placeholder="https://example.com/internship" />
+                </label>
+
+                {form.listing_type === "Real" && (
+                  <label className="scp-field scp-full">
+                    Verification Details
+                    <textarea rows="3" value={form.verification_details} onChange={e => updateForm("verification_details", e.target.value)} placeholder="Explain how this listing was verified and when..." />
+                  </label>
+                )}
+
                 <div className="scp-field scp-full">
-                  <span>Required Skills *</span>
-                  <div className="scp-skill-grid">
-                    {skillOptions.map(skill => (
-                      <label key={skill.id} className={`scp-skill-option ${form.skill_ids.includes(skill.id) ? "selected" : ""}`}>
+                  <div className="scp-skill-heading">
+                    <span>Required Technical Skills *</span>
+                    <small>{form.skillIds.length} selected</small>
+                  </div>
+                  <div className="scp-skill-box">
+                    {skills.length === 0 ? (
+                      <span>No skills found. Add skills to the skills catalogue first.</span>
+                    ) : skills.map(skill => (
+                      <label className="scp-skill-option" key={skill.id}>
                         <input
                           type="checkbox"
-                          checked={form.skill_ids.includes(skill.id)}
-                          onChange={() => toggleSkill(skill.id)}
+                          checked={form.skillIds.includes(skill.id)}
+                          onChange={e => {
+                            const next = e.target.checked
+                              ? [...form.skillIds, skill.id]
+                              : form.skillIds.filter(id => id !== skill.id);
+                            updateForm("skillIds", next);
+                          }}
                         />
                         <span>{skill.name}</span>
                       </label>
                     ))}
                   </div>
+                  <small className="scp-hint">At least one skill is required to publish an internship.</small>
                 </div>
-
-                {form.listing_type === "Real" && (
-                  <>
-                    <label className="scp-field scp-full">
-                      Source URL
-                      <input type="url" value={form.source_url} onChange={e => updateField("source_url", e.target.value)} placeholder="https://company.com/careers" />
-                    </label>
-                    <label className="scp-field scp-full">
-                      Verification Details
-                      <textarea rows="3" value={form.verification_details} onChange={e => updateField("verification_details", e.target.value)} placeholder="Explain how this opportunity was verified..." />
-                    </label>
-                  </>
-                )}
               </div>
 
-              <div className="scp-modal-footer">
-                <button type="button" className="scp-secondary-button" onClick={() => setModal("")}>Cancel</button>
-                <button type="submit" className="scp-primary-button">
-                  <CheckCircle2 size={17} /> {selected ? "Save Changes" : "Create Internship"}
+              <div className="scp-form-note">
+                Demo listings will be clearly labelled. Real listings require a source and verification details before publishing.
+              </div>
+
+              <div className="scp-modal-actions">
+                <button type="button" className="scp-secondary" onClick={() => setShowForm(false)} disabled={saving}>Cancel</button>
+                <button type="submit" className="scp-primary" disabled={saving}>
+                  {saving ? "Saving..." : editingId ? "Save Changes" : "Create Internship"}
                 </button>
               </div>
             </form>
-          </div>
+          </section>
         </div>
       )}
 
-      {modal === "view" && selected && (
+      {detailItem && (
         <div className="scp-modal-backdrop" onMouseDown={e => {
-          if (e.target === e.currentTarget) setModal("");
+          if (e.target === e.currentTarget) setDetailItem(null);
         }}>
-          <div className="scp-modal">
-            <div className="scp-modal-header">
+          <section className="scp-modal scp-detail-modal">
+            <header className="scp-modal-header">
               <div>
-                <span className="scp-eyebrow">OPPORTUNITY DETAILS</span>
-                <h2>{selected.title}</h2>
-                <p>{selected.organization}</p>
+                <span className="scp-eyebrow">INTERNSHIP INFORMATION</span>
+                <h2>{detailItem.title}</h2>
+                <p>{detailItem.organization}</p>
               </div>
-              <button className="scp-close-button" onClick={() => setModal("")}><X /></button>
-            </div>
-
+              <button className="scp-close" onClick={() => setDetailItem(null)}><X /></button>
+            </header>
             <div className="scp-detail-content">
-              <div className="scp-detail-tags">
-                <span className={`scp-status ${selected.publication_status.toLowerCase()}`}><span></span>{selected.publication_status}</span>
-                <span className={`scp-type ${selected.listing_type.toLowerCase()}`}>{selected.listing_type}</span>
+              <p><strong>Category:</strong> {detailItem.career_categories?.name || "—"}</p>
+              <p><strong>Location:</strong> {detailItem.location || "Not specified"}</p>
+              <p><strong>Listing type:</strong> {detailItem.listing_type}</p>
+              <p><strong>Status:</strong> {detailItem.publication_status}</p>
+              <p><strong>Description:</strong></p>
+              <p>{detailItem.description}</p>
+              <p><strong>Required skills:</strong></p>
+              <div className="scp-detail-skills">
+                {(detailItem.internship_skills || []).map(x => <span key={x.skill_id}>{x.skills?.name || "Skill"}</span>)}
               </div>
-
-              <div className="scp-detail-grid">
-                <div><small>Organization</small><strong>{selected.organization}</strong></div>
-                <div><small>Career Category</small><strong>{categoryName(selected.category_id)}</strong></div>
-                <div><small>Location</small><strong>{selected.location || "Not specified"}</strong></div>
-                <div><small>Created Date</small><strong>{formatDate(selected.created_at)}</strong></div>
-              </div>
-
-              <div className="scp-detail-block">
-                <h3>Description</h3>
-                <p>{selected.description}</p>
-              </div>
-
-              <div className="scp-detail-block">
-                <h3>Required Skills</h3>
-                <div className="scp-detail-skills">
-                  {selected.skill_ids.map(id => (
-                    <span key={id}>{skillOptions.find(s => s.id === id)?.name || id}</span>
-                  ))}
-                </div>
-              </div>
-
-              {selected.source_url && (
-                <div className="scp-detail-block">
-                  <h3>Source and Verification</h3>
-                  <a href={selected.source_url} target="_blank" rel="noreferrer">
-                    View source <ExternalLink size={14} />
-                  </a>
-                  <p>{selected.verification_details}</p>
-                </div>
-              )}
+              {detailItem.source_url && <a href={detailItem.source_url} target="_blank" rel="noreferrer">View source <ExternalLink size={14} /></a>}
+              {detailItem.verification_details && <p><strong>Verification:</strong> {detailItem.verification_details}</p>}
             </div>
-
-            <div className="scp-modal-footer">
-              <button className="scp-secondary-button" onClick={() => setModal("")}>Close</button>
-              <button className="scp-primary-button" onClick={() => openEdit(selected)}>
-                <Pencil size={17} /> Edit Internship
-              </button>
+            <div className="scp-modal-actions">
+              <button className="scp-secondary" onClick={() => setDetailItem(null)}>Close</button>
+              <button className="scp-primary" onClick={() => { setDetailItem(null); openEdit(detailItem); }}>Edit Internship</button>
             </div>
-          </div>
+          </section>
         </div>
       )}
-    </div>
+    </main>
   );
 }
