@@ -113,3 +113,29 @@
 @keyframes sc-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .sc * { animation: none !important; transition: none !important; } }
 @media (max-width: 1100px) { .sc-side { display: none; } }
+/* ===== Tech theme ===== */
+.sc .sc-card { color: #e2e8f0; border: 1px solid #38bdf833; box-shadow: 0 14px 34px #0f172a33, inset 0 1px #ffffff14;
+  background: linear-gradient(#38bdf80a 1px, transparent 1px) 0 0/26px 26px, linear-gradient(90deg, #38bdf80a 1px, transparent 1px) 0 0/26px 26px, linear-gradient(150deg, #111c44, #0a102b); }
+.sc .sc-card:hover { border-color: #38bdf877; }
+.sc .sc-stat { --c: #38bdf8; box-shadow: 0 10px 30px #0f172a33; }
+.sc .sc-stat:nth-child(2) { --c: #34d399; }
+.sc .sc-stat:nth-child(3) { --c: #fbbf24; }
+.sc .sc-stat:nth-child(4) { --c: #c084fc; }
+.sc .sc-stat::after { height: 3px; box-shadow: 0 0 18px 3px var(--c); }
+.sc .sc-stat > span { color: var(--c) !important; background: #ffffff0d !important; border: 1px solid var(--c); box-shadow: 0 0 18px -4px var(--c); }
+.sc .sc-stat b { color: var(--c); text-shadow: 0 0 18px var(--c); }
+.sc .sc-donut { box-shadow: 0 0 30px #6366f166; }
+.sc .sc-donut span { background: #0d1535; }
+.sc .sc-legend p { border-color: #ffffff1a; }
+.sc .sc-bars span { background: linear-gradient(#22d3ee, #8b5cf6); box-shadow: 0 0 16px #22d3ee88; }
+.sc .sc-bars:empty::after, .sc .sc-name small { color: #94a3b8; }
+.sc .sc-card th { background: #1e2a5a; color: #7dd3fc; }
+.sc .sc-card td { border-color: #ffffff14; }
+.sc .sc-card tbody tr:hover { background: #38bdf814; }
+.sc .sc-card .sc-tabs { background: #ffffff0f; }
+.sc .sc-card .sc-tabs button { color: #cbd5e1; }
+.sc .sc-card .sc-tabs button.on { color: #fff; background: linear-gradient(90deg, #0891b2, #6366f1); box-shadow: 0 0 16px #22d3ee66; }
+.sc .sc-card :is(input, select, textarea) { color: #f1f5f9; background: #0b1230; border-color: #38bdf844; color-scheme: dark; }
+.sc .sc-card :is(input, select, textarea):focus { border-color: #22d3ee; background: #0b1230; }
+.sc .sc-card .sc-actions button { color: #e2e8f0; background: #ffffff0f; border-color: #ffffff26; }
+.sc .sc-card .sc-btn.outline { color: #7dd3fc; background: transparent; border-color: #38bdf8; }
