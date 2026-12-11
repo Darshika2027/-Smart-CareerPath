@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -20,7 +20,7 @@ import {
 import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
-import AdminInternships from "./pages/AdminInternships";
+import AdminInternships from "./features/internships/AdminInternshipsPage";
 
 import "./App.css";
 
@@ -344,6 +344,7 @@ function App() {
     setCurrentScreen("register");
   }
 
+  if (import.meta.env.DEV && window.location.hash === "#admin-preview") return <AdminInternships onLogout={() => {}} />;
   if (currentScreen === "admin") {
     return <AdminInternships onLogout={handleLogout} />;
   }
