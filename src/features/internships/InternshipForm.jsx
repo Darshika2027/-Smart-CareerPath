@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 
 const empty = { title: '', company_name: '', career_path_id: '', description: '', source_url: '', checked_at: '', listing_type: 'Demo', listing_status: 'Draft' };
 
@@ -19,7 +19,7 @@ export function validate(v, skillIds, status) {
 export default function InternshipForm({ record, careers, skills, busy, onSave, onCancel }) {
   const [v, setV] = useState(() => {
     const start = { ...empty };
-    if (record) Object.keys(empty).forEach((k) => { start[k] = record[k] ?? ''; });
+    if (record) Object.keys(empty).forEach((k) => { start[k] = String(record[k] ?? ''); });
     start.checked_at = start.checked_at.slice(0, 10);
     return start;
   });
@@ -51,9 +51,9 @@ export default function InternshipForm({ record, careers, skills, busy, onSave, 
       <label className="wide">Required technical skills * (to publish)
         <div className="sc-skills">
           {ids.map((id) => <button type="button" className="sc-chip" key={id} onClick={(e) => { e.preventDefault(); setIds(ids.filter((x) => x !== id)); }}>{skills.find((s) => s.id === id)?.name} &times;</button>)}
-          <select value="" onChange={(e) => e.target.value && setIds([...ids, e.target.value])}>
+          <select value="" onChange={(e) => e.target.value && setIds([...ids, skills.find((s) => String(s.id) === e.target.value).id])}>
             <option value="">+ Add skill</option>
-            {skills.filter((s) => s.is_active && !ids.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {skills.filter((s) => s.is_active !== false && !ids.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </div>
       </label>

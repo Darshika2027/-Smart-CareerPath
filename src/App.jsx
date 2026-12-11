@@ -344,7 +344,6 @@ function App() {
     setCurrentScreen("register");
   }
 
-  if (import.meta.env.DEV && window.location.hash === "#admin-preview") return <AdminInternships onLogout={() => {}} />;
   if (currentScreen === "admin") {
     return <AdminInternships onLogout={handleLogout} />;
   }

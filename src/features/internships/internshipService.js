@@ -1,4 +1,4 @@
-﻿import { supabase } from '../../lib/supabaseClient';
+import { supabase } from '../../lib/supabaseClient';
 
 const check = ({ data, error }) => {
   if (error) throw error;
@@ -8,8 +8,8 @@ const check = ({ data, error }) => {
 export async function loadAll() {
   const [internships, careers, skills] = await Promise.all([
     supabase.from('internships').select('*, internship_skills(skill_id)').order('title').then(check),
-    supabase.from('career_paths').select('id, name').eq('is_active', true).order('name').then(check),
-    supabase.from('skills').select('id, name, is_active').order('name').then(check),
+    supabase.from('career_paths').select('*').order('name').then(check).then((rows) => rows.filter((r) => r.is_active !== false)),
+    supabase.from('skills').select('*').order('name').then(check),
   ]);
   return { internships, careers, skills };
 }
