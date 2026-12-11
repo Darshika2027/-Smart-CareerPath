@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 import {
   Search,
@@ -10,44 +10,144 @@ import {
   Code2,
   LogOut,
   X,
+  LayoutDashboard,
+  Users,
+  BriefcaseBusiness,
+  BookOpen,
+  ChartNoAxesCombined,
+  Settings,
 } from "lucide-react";
 
+import { supabase } from "../lib/supabaseClient";
 import "../styles/AdminSkills.css";
 
 function AdminSkills({ onLogout }) {
   const [search, setSearch] = useState("");
-
-  // Temporary UI data
-  const [skills, setSkills] = useState([
-    { id: 1, name: "React", category: "Frontend", active: true },
-    { id: 2, name: "Java", category: "Programming", active: true },
-    { id: 3, name: "PHP", category: "Backend", active: false },
-    { id: 4, name: "Python", category: "Programming", active: true },
-  ]);
+  const [skills, setSkills] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [showForm, setShowForm] = useState(false);
   const [skillName, setSkillName] = useState("");
   const [category, setCategory] = useState("");
   const [editId, setEditId] = useState(null);
 
-  // SEARCH SKILLS
-  const filteredSkills = skills.filter((skill) =>
-    skill.name.toLowerCase().includes(search.toLowerCase()) ||
-    skill.category.toLowerCase().includes(search.toLowerCase())
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const pageSize = 10;
+
+  // =========================================
+  // LOAD SKILLS FROM SUPABASE
+  // =========================================
+
+  const fetchSkills = async () => {
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("skills")
+      .select("*")
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Error loading skills:", error.message);
+      alert("Unable to load skills: " + error.message);
+    } else {
+      setSkills(data || []);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchSkills();
+  }, []);
+
+  // =========================================
+  // SEARCH & PAGINATION
+  // =========================================
+
+  const filteredSkills = skills.filter(
+    (skill) =>
+      (skill.name || "")
+        .toLowerCase()
+        .includes(search.toLowerCase()) ||
+      (skill.category || "")
+        .toLowerCase()
+        .includes(search.toLowerCase())
   );
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredSkills.length / pageSize)
+  );
+
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+
+  const paginatedSkills = filteredSkills.slice(
+    startIndex,
+    startIndex + pageSize
+  );
+
+  const showingFrom =
+    filteredSkills.length === 0 ? 0 : startIndex + 1;
+
+  const showingTo = Math.min(
+    startIndex + pageSize,
+    filteredSkills.length
+  );
+
+  // =========================================
+  // STATISTICS
+  // =========================================
+
+  const activeCount = skills.filter(
+    (skill) => skill.is_active
+  ).length;
+
+  const inactiveCount = skills.length - activeCount;
+
+  // =========================================
+  // CLOSE FORM
+  // =========================================
+
+  const closeForm = () => {
+    setShowForm(false);
+    setSkillName("");
+    setCategory("");
+    setEditId(null);
+  };
+
+  // =========================================
+  // OPEN ADD FORM
+  // =========================================
+
+  const openAddForm = () => {
+    setEditId(null);
+    setSkillName("");
+    setCategory("");
+    setShowForm(true);
+  };
+
+  // =========================================
   // SAVE OR UPDATE SKILL
-  const handleSave = (e) => {
+  // =========================================
+
+  const handleSave = async (e) => {
     e.preventDefault();
 
     const trimmedName = skillName.trim();
     const trimmedCategory = category.trim();
 
-    if (!trimmedName || !trimmedCategory) return;
+    if (!trimmedName || !trimmedCategory) {
+      alert("Please fill in all required fields.");
+      return;
+    }
 
     const duplicate = skills.some(
       (skill) =>
-        skill.name.toLowerCase() === trimmedName.toLowerCase() &&
+        skill.name.toLowerCase() ===
+          trimmedName.toLowerCase() &&
         skill.id !== editId
     );
 
@@ -56,34 +156,58 @@ function AdminSkills({ onLogout }) {
       return;
     }
 
+    setSaving(true);
+
+    let error;
+
     if (editId !== null) {
-      setSkills((prev) =>
-        prev.map((skill) =>
-          skill.id === editId
-            ? {
-                ...skill,
-                name: trimmedName,
-                category: trimmedCategory,
-              }
-            : skill
-        )
-      );
-    } else {
-      setSkills((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
+      const result = await supabase
+        .from("skills")
+        .update({
           name: trimmedName,
           category: trimmedCategory,
-          active: true,
-        },
-      ]);
+        })
+        .eq("id", editId);
+
+      error = result.error;
+    } else {
+      const result = await supabase
+        .from("skills")
+        .insert([
+          {
+            name: trimmedName,
+            category: trimmedCategory,
+            is_active: true,
+          },
+        ]);
+
+      error = result.error;
     }
 
+    setSaving(false);
+
+    if (error) {
+      console.error("Error saving skill:", error.message);
+      alert("Unable to save skill: " + error.message);
+      return;
+    }
+
+    const wasEditing = editId !== null;
+
     closeForm();
+    await fetchSkills();
+
+    alert(
+      wasEditing
+        ? "Skill updated successfully!"
+        : "New skill added successfully!"
+    );
   };
 
+  // =========================================
   // EDIT SKILL
+  // =========================================
+
   const handleEdit = (skill) => {
     setEditId(skill.id);
     setSkillName(skill.name);
@@ -91,41 +215,41 @@ function AdminSkills({ onLogout }) {
     setShowForm(true);
   };
 
+  // =========================================
   // ACTIVATE / DEACTIVATE SKILL
-  const toggleStatus = (id) => {
-    setSkills((prev) =>
-      prev.map((skill) =>
-        skill.id === id
-          ? { ...skill, active: !skill.active }
-          : skill
-      )
-    );
+  // =========================================
+
+  const toggleStatus = async (skill) => {
+    const newStatus = !skill.is_active;
+
+    const { error } = await supabase
+      .from("skills")
+      .update({ is_active: newStatus })
+      .eq("id", skill.id);
+
+    if (error) {
+      console.error("Error updating status:", error.message);
+      alert("Unable to update status: " + error.message);
+      return;
+    }
+
+    await fetchSkills();
   };
 
-  // CLOSE MODAL
-  const closeForm = () => {
-    setShowForm(false);
-    setSkillName("");
-    setCategory("");
-    setEditId(null);
-  };
-
-  // COUNTS
-  const activeCount = skills.filter((skill) => skill.active).length;
-  const inactiveCount = skills.length - activeCount;
+  // =========================================
+  // UI
+  // =========================================
 
   return (
     <div className="admin-layout">
 
-      {/* =================================
-          LEFT SIDEBAR
-      ================================= */}
+      {/* SIDEBAR */}
 
       <aside className="admin-sidebar">
 
         <div className="admin-sidebar-top">
 
-          {/* BRAND LOGO */}
+          {/* BRAND */}
 
           <div className="admin-brand">
 
@@ -183,23 +307,88 @@ function AdminSkills({ onLogout }) {
 
           {/* NAVIGATION */}
 
-          <div className="admin-nav-title">
-            MANAGEMENT
-          </div>
-
           <nav className="admin-menu">
+
+            <div className="admin-nav-title">
+              OVERVIEW
+            </div>
+
+            <button
+              type="button"
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <LayoutDashboard size={21} />
+              </span>
+              <span>Dashboard</span>
+            </button>
+
+            <div className="admin-nav-title">
+              MANAGEMENT
+            </div>
 
             <button
               type="button"
               className="admin-nav-item active"
             >
-
               <span className="admin-nav-icon">
                 <Code2 size={21} />
               </span>
+              <span>Technical Skills</span>
+            </button>
 
-              <span>Skill Catalogue</span>
+            <button
+              type="button"
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <Users size={21} />
+              </span>
+              <span>Students</span>
+            </button>
 
+            <button
+              type="button"
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <BriefcaseBusiness size={21} />
+              </span>
+              <span>Internships</span>
+            </button>
+
+            <button
+              type="button"
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <BookOpen size={21} />
+              </span>
+              <span>Learning Resources</span>
+            </button>
+
+            <div className="admin-nav-title">
+              SYSTEM
+            </div>
+
+            <button
+              type="button"
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <ChartNoAxesCombined size={21} />
+              </span>
+              <span>Reports</span>
+            </button>
+
+            <button
+              type="button"
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <Settings size={21} />
+              </span>
+              <span>Settings</span>
             </button>
 
           </nav>
@@ -215,33 +404,28 @@ function AdminSkills({ onLogout }) {
             type="button"
             onClick={onLogout}
           >
-
             <span className="admin-logout-icon">
               <LogOut size={21} />
             </span>
-
             <span>Logout</span>
-
           </button>
 
         </div>
 
       </aside>
 
-      {/* =================================
-          RIGHT MAIN PANEL
-      ================================= */}
+      {/* MAIN PANEL */}
 
       <main className="admin-main">
 
-        {/* TOP HEADER */}
+        {/* TOPBAR */}
 
         <header className="admin-topbar">
 
           <div className="admin-header-title">
 
             <span className="breadcrumb">
-              Management / Skills
+              Management / Technical Skills
             </span>
 
             <h1>Skill Catalogue Management</h1>
@@ -249,11 +433,8 @@ function AdminSkills({ onLogout }) {
           </div>
 
           <div className="admin-top-label">
-
             <span className="online-dot"></span>
-
             Administrator
-
           </div>
 
         </header>
@@ -262,77 +443,134 @@ function AdminSkills({ onLogout }) {
 
         <section className="admin-content">
 
-          {/* PAGE HEADING */}
+          {/* SKILLS HEADER */}
 
-          <div className="admin-welcome">
+          <div className="skills-slim-banner">
 
-            <div>
+            <div className="skills-slim-left">
 
-              <div className="admin-page-title">
+              <div className="skills-slim-icon">
+                <Code2 size={27} />
+              </div>
 
-                <div className="admin-page-title-icon">
-                  <Code2 size={27} />
+              <div className="skills-slim-text">
+
+                <div className="skills-slim-title-row">
+
+                  <h2>
+                    Technical Skills Management
+                  </h2>
+
+                  <span className="skills-slim-badge">
+                    <span className="badge-dot"></span>
+                    System Active
+                  </span>
+
                 </div>
 
-                <div>
-
-                  <h2>Technical Skills</h2>
-
-                  <p>
-                    Manage the technical skills available in Smart CareerPath.
-                  </p>
-
-                </div>
+                <p>
+                  Manage, organize and maintain the technical
+                  skills catalogue for Smart CareerPath students.
+                </p>
 
               </div>
 
             </div>
 
-            <button
-              className="add-skill-btn"
-              type="button"
-              onClick={() => setShowForm(true)}
-            >
+            <div className="skills-slim-actions">
 
-              <Plus size={19} />
+              <button
+                className="add-skill-btn"
+                type="button"
+                onClick={openAddForm}
+              >
+                <Plus size={19} />
+                Add New Skill
+              </button>
 
-              Add New Skill
-
-            </button>
+            </div>
 
           </div>
 
-          {/* STATISTICS */}
+          {/* STATISTICS CARDS */}
 
           <div className="admin-stats">
 
-            <div className="stat-card">
+            <div className="stat-card total-card">
 
-              <span>Total Skills</span>
+              <div className="stat-card-top">
+
+                <div className="stat-icon total-icon">
+                  <Code2 size={22} />
+                </div>
+
+                <span className="stat-tag total-tag">
+                  Catalogue
+                </span>
+
+              </div>
 
               <h2>{skills.length}</h2>
 
-              <small>All catalogue skills</small>
+              <span className="stat-title">
+                Total Skills
+              </span>
+
+              <small>
+                All catalogue skills
+              </small>
 
             </div>
 
-            <div className="stat-card">
+            <div className="stat-card active-card">
 
-              <span>Active Skills</span>
+              <div className="stat-card-top">
+
+                <div className="stat-icon active-icon">
+                  <CheckCircle size={22} />
+                </div>
+
+                <span className="stat-tag active-tag">
+                  Active
+                </span>
+
+              </div>
 
               <h2>{activeCount}</h2>
 
-              <small>Available for students</small>
+              <span className="stat-title">
+                Active Skills
+              </span>
+
+              <small>
+                Available for students
+              </small>
 
             </div>
 
-            <div className="stat-card">
+            <div className="stat-card inactive-card">
 
-              <span>Inactive Skills</span>
+              <div className="stat-card-top">
+
+                <div className="stat-icon inactive-icon">
+                  <Ban size={22} />
+                </div>
+
+                <span className="stat-tag inactive-tag">
+                  Inactive
+                </span>
+
+              </div>
 
               <h2>{inactiveCount}</h2>
 
-              <small>Not available for selection</small>
+              <span className="stat-title">
+                Inactive Skills
+              </span>
+
+              <small>
+                Not available for selection
+              </small>
 
             </div>
 
@@ -340,7 +578,7 @@ function AdminSkills({ onLogout }) {
 
           {/* SKILLS TABLE */}
 
-          <div className="skills-panel">
+          <div className="skills-panel pro-skills-panel">
 
             <div className="skills-panel-header">
 
@@ -354,6 +592,8 @@ function AdminSkills({ onLogout }) {
 
               </div>
 
+              {/* SEARCH BAR */}
+
               <div className="skill-search">
 
                 <Search size={18} />
@@ -362,16 +602,21 @@ function AdminSkills({ onLogout }) {
                   type="text"
                   placeholder="Search skills..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 />
 
               </div>
 
             </div>
 
+            {/* TABLE */}
+
             <div className="skills-table-wrapper">
 
-              <table className="skills-table">
+              <table className="skills-table pro-skills-table">
 
                 <thead>
 
@@ -379,97 +624,138 @@ function AdminSkills({ onLogout }) {
                     <th>SKILL NAME</th>
                     <th>CATEGORY</th>
                     <th>STATUS</th>
-                    <th>ACTIONS</th>
+                    <th className="col-actions-head">ACTIONS</th>
                   </tr>
 
                 </thead>
 
                 <tbody>
 
-                  {filteredSkills.map((skill) => (
-
-                    <tr key={skill.id}>
-
-                      <td>
-
-                        <div className="skill-name-cell">
-
-                          <div className="skill-icon">
-                            <Code2 size={18} />
-                          </div>
-
-                          <strong>{skill.name}</strong>
-
-                        </div>
-
-                      </td>
-
-                      <td>{skill.category}</td>
-
-                      <td>
-
-                        <span
-                          className={
-                            skill.active
-                              ? "status-badge active-status"
-                              : "status-badge inactive-status"
-                          }
-                        >
-
-                          {skill.active ? "Active" : "Inactive"}
-
-                        </span>
-
-                      </td>
-
-                      <td>
-
-                        <div className="skill-actions">
-
-                          <button
-                            className="edit-action"
-                            type="button"
-                            title="Edit skill"
-                            onClick={() => handleEdit(skill)}
-                          >
-                            <Pencil size={17} />
-                          </button>
-
-                          <button
-                            className="status-action"
-                            type="button"
-                            title={
-                              skill.active
-                                ? "Deactivate"
-                                : "Activate"
-                            }
-                            onClick={() => toggleStatus(skill.id)}
-                          >
-
-                            {skill.active ? (
-                              <Ban size={17} />
-                            ) : (
-                              <CheckCircle size={17} />
-                            )}
-
-                          </button>
-
-                        </div>
-
-                      </td>
-
-                    </tr>
-
-                  ))}
-
-                  {filteredSkills.length === 0 && (
+                  {loading ? (
 
                     <tr>
+                      <td
+                        colSpan="4"
+                        className="empty-skills"
+                      >
+                        Loading skills...
+                      </td>
+                    </tr>
 
-                      <td colSpan="4" className="empty-skills">
+                  ) : (
+
+                    paginatedSkills.map((skill) => (
+
+                      <tr
+                        key={skill.id}
+                        className="pro-skill-row"
+                      >
+
+                        {/* SKILL NAME */}
+
+                        <td>
+
+                          <div className="skill-name-cell">
+
+                            <div className="skill-icon">
+                              <Code2 size={18} />
+                            </div>
+
+                            <strong>
+                              {skill.name}
+                            </strong>
+
+                          </div>
+
+                        </td>
+
+                        {/* CATEGORY */}
+
+                        <td>
+                          <span className="pro-category-pill">
+                            {skill.category}
+                          </span>
+                        </td>
+
+                        {/* STATUS */}
+
+                        <td>
+
+                          <span
+                            className={
+                              skill.is_active
+                                ? "status-badge active-status pro-status-badge"
+                                : "status-badge inactive-status pro-status-badge"
+                            }
+                          >
+                            <span className="pro-status-dot"></span>
+
+                            {skill.is_active
+                              ? "Active"
+                              : "Inactive"}
+                          </span>
+
+                        </td>
+
+                        {/* ACTIONS */}
+
+                        <td>
+
+                          <div className="skill-actions pro-skill-actions">
+
+                            {/* EDIT */}
+
+                            <button
+                              className="edit-action pro-action-btn"
+                              type="button"
+                              title="Edit skill"
+                              onClick={() => handleEdit(skill)}
+                            >
+                              <Pencil size={16} />
+                            </button>
+
+                            {/* ACTIVATE / DEACTIVATE */}
+
+                            <button
+                              className="status-action pro-action-btn"
+                              type="button"
+                              title={
+                                skill.is_active
+                                  ? "Deactivate"
+                                  : "Activate"
+                              }
+                              onClick={() => toggleStatus(skill)}
+                            >
+
+                              {skill.is_active ? (
+                                <Ban size={16} />
+                              ) : (
+                                <CheckCircle size={16} />
+                              )}
+
+                            </button>
+
+                          </div>
+
+                        </td>
+
+                      </tr>
+
+                    ))
+
+                  )}
+
+                  {/* NO SKILLS FOUND */}
+
+                  {!loading && filteredSkills.length === 0 && (
+
+                    <tr>
+                      <td
+                        colSpan="4"
+                        className="empty-skills"
+                      >
                         No skills found.
                       </td>
-
                     </tr>
 
                   )}
@@ -477,6 +763,49 @@ function AdminSkills({ onLogout }) {
                 </tbody>
 
               </table>
+
+            </div>
+
+            {/* PAGINATION */}
+
+            <div className="pro-table-footer">
+
+              <span className="pro-showing-text">
+                Showing {showingFrom}–{showingTo} of{" "}
+                {filteredSkills.length} records
+              </span>
+
+              <div className="pro-pagination">
+
+                <span className="pro-page-info">
+                  Page {safePage} of {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  className="pro-page-btn"
+                  disabled={safePage <= 1}
+                  onClick={() =>
+                    setCurrentPage((p) => Math.max(1, p - 1))
+                  }
+                >
+                  &lt; Prev
+                </button>
+
+                <button
+                  type="button"
+                  className="pro-page-btn"
+                  disabled={safePage >= totalPages}
+                  onClick={() =>
+                    setCurrentPage((p) =>
+                      Math.min(totalPages, p + 1)
+                    )
+                  }
+                >
+                  Next &gt;
+                </button>
+
+              </div>
 
             </div>
 
@@ -492,9 +821,7 @@ function AdminSkills({ onLogout }) {
 
       </main>
 
-      {/* =================================
-          ADD / EDIT MODAL
-      ================================= */}
+      {/* ADD / EDIT SKILL MODAL */}
 
       {showForm && (
 
@@ -507,7 +834,9 @@ function AdminSkills({ onLogout }) {
               <div>
 
                 <h2>
-                  {editId !== null ? "Edit Skill" : "Add New Skill"}
+                  {editId !== null
+                    ? "Edit Skill"
+                    : "Add New Skill"}
                 </h2>
 
                 <p>
@@ -526,9 +855,13 @@ function AdminSkills({ onLogout }) {
 
             </div>
 
+            {/* FORM */}
+
             <form onSubmit={handleSave}>
 
-              <label>Skill Name</label>
+              <label>
+                Skill Name
+              </label>
 
               <input
                 type="text"
@@ -538,7 +871,9 @@ function AdminSkills({ onLogout }) {
                 required
               />
 
-              <label>Category</label>
+              <label>
+                Category
+              </label>
 
               <input
                 type="text"
@@ -548,12 +883,15 @@ function AdminSkills({ onLogout }) {
                 required
               />
 
+              {/* MODAL BUTTONS */}
+
               <div className="modal-buttons">
 
                 <button
                   type="button"
                   className="cancel-btn"
                   onClick={closeForm}
+                  disabled={saving}
                 >
                   Cancel
                 </button>
@@ -561,8 +899,13 @@ function AdminSkills({ onLogout }) {
                 <button
                   type="submit"
                   className="save-btn"
+                  disabled={saving}
                 >
-                  {editId !== null ? "Update Skill" : "Save Skill"}
+                  {saving
+                    ? "Saving..."
+                    : editId !== null
+                    ? "Update Skill"
+                    : "Save Skill"}
                 </button>
 
               </div>
