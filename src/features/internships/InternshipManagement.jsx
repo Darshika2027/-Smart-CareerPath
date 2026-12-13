@@ -1,156 +1,343 @@
-﻿import { useEffect, useState } from 'react';
-import { Home, User, Briefcase, FileText, Target, BookOpen, MapPin, Shield, Settings, LogOut, Search, Bell, GraduationCap, Upload, Plus, Pencil, Trash2, ArrowUp, CheckCircle2, Archive } from 'lucide-react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Activity, Archive, ArrowDown, ArrowUp, BarChart3, Bell, BriefcaseBusiness,
+  CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft,
+  ChevronsRight, CircleAlert, ClipboardList, Edit3, Eye, FileText, Filter,
+  GraduationCap, LayoutDashboard, LogOut, Menu, Plus, RefreshCw, Search,
+  Settings, ShieldCheck, SlidersHorizontal, Target, Users, X,
+} from 'lucide-react';
+import InternshipForm from './InternshipForm';
 import { loadAll, saveInternship, setStatus } from './internshipService';
-import InternshipForm, { validate } from './InternshipForm';
 import './internships.css';
 
-const NAV = [['Dashboard', Home], ['My Profile & Skills', User], ['Career Path', Briefcase], ['Internships', FileText], ['Skill Matching', Target], ['Learning Resources', BookOpen], ['Roadmap', MapPin], ['Security & Access', Shield], ['Settings', Settings]];
-const STATUSES = ['Published', 'Draft', 'Archived'];
-const TYPES = ['Demo', 'Real', 'Historical'];
+const PAGE_SIZE = 6;
+const STATUS_OPTIONS = ['All Status', 'Published', 'Draft', 'Archived'];
+const TYPE_OPTIONS = ['All Listing Types', 'Real', 'Demo', 'Historical'];
 
-function Donut({ title, labels, counts, colors }) {
-  const total = counts.reduce((a, b) => a + b, 0);
-  let end = 0;
-  const stops = counts.map((n, i) => { const from = end; end += total ? (n * 100) / total : 0; return `${colors[i]} ${from}% ${end}%`; });
-  return (
-    <div className="sc-card">
-      <h2>{title}</h2>
-      <div className="sc-donutrow">
-        <div className="sc-donut" style={{ background: total ? `conic-gradient(${stops})` : '#e5e7eb' }}><span><b>{total}</b>Total</span></div>
-        <div className="sc-legend">{labels.map((l, i) => <p key={l}><i style={{ background: colors[i] }} />{l}<b>{counts[i]}</b></p>)}</div>
-      </div>
-    </div>
-  );
+function formatDate(value) {
+  if (!value) return 'Not provided';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function StatCard({ icon: Icon, label, value, tone, note }) {
+  return <article className="scp-stat-card">
+    <div className={`scp-stat-icon ${tone}`}><Icon size={25} /></div>
+    <div className="scp-stat-copy"><span>{label}</span><strong>{value}</strong><small>{note}</small></div>
+    <div className={`scp-stat-track ${tone}`}><i /></div>
+  </article>;
+}
+
+function StatusBadge({ value }) {
+  return <span className={`scp-badge status-${String(value || 'draft').toLowerCase()}`}>{value || 'Draft'}</span>;
+}
+
+function TypeBadge({ value }) {
+  return <span className={`scp-badge type-${String(value || 'demo').toLowerCase()}`}>{value || 'Demo'}</span>;
 }
 
 export default function InternshipManagement({ onLogout }) {
-  const [data, setData] = useState({ internships: [], careers: [], skills: [] });
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
-  const [filter, setFilter] = useState('All');
-  const [query, setQuery] = useState('');
-  const [editing, setEditing] = useState(null);
-  const [formKey, setFormKey] = useState(0);
+  const [records, setRecords] = useState([]);
+  const [careerPaths, setCareerPaths] = useState([]);
+  const [skills, setSkills] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [pageError, setPageError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All Status');
+  const [typeFilter, setTypeFilter] = useState('All Listing Types');
+  const [careerFilter, setCareerFilter] = useState('All Career Categories');
+  const [page, setPage] = useState(1);
+  const [activeTab, setActiveTab] = useState('records');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [viewRecord, setViewRecord] = useState(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [busyRecordId, setBusyRecordId] = useState(null);
 
-  const refresh = () => loadAll().then(setData).catch((e) => setMsg({ error: true, text: `Could not load data. ${e.message}` }));
-  useEffect(() => { refresh(); }, []);
-  const openForm = (r) => { setEditing(r); setFormKey((k) => k + 1); };
-
-  async function run(action, text) {
-    setBusy(true);
-    setMsg(null);
+  const refresh = useCallback(async (showLoader = true) => {
+    if (showLoader) setLoading(true);
+    setPageError('');
     try {
-      await action();
-      setMsg({ text });
-      openForm(null);
-    } catch (e) {
-      setMsg({ error: true, text: `${e.savedId ? 'Only part was saved. Check the record before retrying.' : 'Nothing was saved.'} ${e.message}` });
-      if (e.savedId) openForm(null);
+      const result = await loadAll();
+      setRecords(result.internships);
+      setCareerPaths(result.careerPaths);
+      setSkills(result.skills);
+    } catch (error) {
+      setPageError(error.message || 'Unable to load internship records.');
+    } finally {
+      setLoading(false);
     }
-    await refresh();
-    setBusy(false);
-  }
+  }, []);
 
-  const { internships, careers, skills } = data;
-  const count = (key, value) => internships.filter((r) => r[key] === value).length;
-  const nameOf = (list, id) => list.find((x) => x.id === id)?.name ?? '';
-  const most = Math.max(1, ...careers.map((c) => count('career_path_id', c.id)));
-  const rows = internships.filter((r) => (filter === 'All' || r.listing_status === filter) &&
-    `${r.title} ${r.company_name} ${r.internship_skills.map((s) => nameOf(skills, s.skill_id)).join(' ')}`.toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => { refresh(); }, [refresh]);
 
-  function publish(r) {
-    const errors = validate(r, r.internship_skills, 'Published');
-    if (errors.length) return setMsg({ error: true, text: errors.join(' ') });
-    run(() => setStatus(r.id, 'Published'), 'Internship published.');
-  }
+  const stats = useMemo(() => ({
+    total: records.length,
+    published: records.filter((item) => item.listing_status === 'Published').length,
+    draft: records.filter((item) => item.listing_status === 'Draft').length,
+    archived: records.filter((item) => item.listing_status === 'Archived').length,
+  }), [records]);
 
-  function exportCsv() {
-    const cell = (x) => `"${String(x ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-    const lines = [['Title', 'Organization', 'Category', 'Type', 'Status'], ...rows.map((r) => [r.title, r.company_name, nameOf(careers, r.career_path_id), r.listing_type, r.listing_status])];
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
-    a.download = 'internships.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
+  const filteredRecords = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return records.filter((item) => {
+      const matchesSearch = !term || [item.title, item.company_name, item.description, item.career?.name,
+        ...(item.requiredSkills || []).map((skill) => skill.name)]
+        .filter(Boolean).join(' ').toLowerCase().includes(term);
+      const matchesStatus = statusFilter === 'All Status' || item.listing_status === statusFilter;
+      const matchesType = typeFilter === 'All Listing Types' || item.listing_type === typeFilter;
+      const matchesCareer = careerFilter === 'All Career Categories' || item.career_path_id === careerFilter;
+      return matchesSearch && matchesStatus && matchesType && matchesCareer;
+    });
+  }, [records, search, statusFilter, typeFilter, careerFilter]);
 
-  const cards = [['Total Internships', internships.length, Briefcase, '#2563eb'], ['Published', count('listing_status', 'Published'), CheckCircle2, '#16a34a'], ['Draft', count('listing_status', 'Draft'), FileText, '#d97706'], ['Archived', count('listing_status', 'Archived'), Archive, '#7c3aed']];
+  const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRecords = filteredRecords.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [search, statusFilter, typeFilter, careerFilter]);
+
+  const resetFilters = () => {
+    setSearch(''); setStatusFilter('All Status'); setTypeFilter('All Listing Types');
+    setCareerFilter('All Career Categories'); setPage(1);
+  };
+
+  const openCreate = () => { setEditingRecord(null); setFormOpen(true); };
+  const openEdit = (record) => { setEditingRecord(record); setFormOpen(true); };
+
+  const handleSave = async (values) => {
+    setSaving(true); setNotice('');
+    try {
+      await saveInternship(values, editingRecord?.id || null);
+      setFormOpen(false); setEditingRecord(null);
+      setNotice(editingRecord ? 'Internship updated successfully.' : 'Internship created successfully.');
+      await refresh(false);
+    } catch (error) {
+      throw error;
+    } finally { setSaving(false); }
+  };
+
+  const handleStatusChange = async (record, nextStatus) => {
+    if (nextStatus === 'Archived' && !window.confirm(`Archive â€œ${record.title}â€? The record and its skill associations will be retained, but it will be hidden from student listings.`)) return;
+    if (nextStatus === 'Published' && !window.confirm(`Publish â€œ${record.title}â€? It will become available to permitted student-facing pages.`)) return;
+    setBusyRecordId(record.id); setNotice(''); setPageError('');
+    try {
+      await setStatus(record.id, nextStatus);
+      setNotice(`Internship ${nextStatus.toLowerCase()} successfully.`);
+      await refresh(false);
+      if (viewRecord?.id === record.id) setViewRecord({ ...record, listing_status: nextStatus });
+    } catch (error) { setPageError(error.message || 'Unable to update internship status.'); }
+    finally { setBusyRecordId(null); }
+  };
+
+  const handleLogout = () => {
+    if (onLogout) onLogout();
+  };
 
   return (
-    <div className="sc">
-      <aside className="sc-side">
-        <div className="sc-brand"><GraduationCap size={38} /><b>Smart<br />CareerPath</b></div>
-        <small>Learn &bull; Improve &bull; Grow</small>
-        {NAV.map(([label, Icon]) => <div key={label} className={`sc-nav ${label === 'Internships' ? 'on' : ''}`}><Icon size={18} />{label}</div>)}
-        <button className="sc-nav sc-logout" onClick={onLogout}><LogOut size={18} />Logout</button>
+    <div className="scp-admin-shell">
+      <aside className={`scp-sidebar ${mobileNavOpen ? 'open' : ''}`}>
+        <div className="scp-brand">
+          <div className="scp-brand-mark"><GraduationCap size={38} strokeWidth={2.2} /></div>
+          <div><strong>Smart<br />CareerPath</strong><small>Learn&nbsp; â€¢ &nbsp;Improve&nbsp; â€¢ &nbsp;Grow</small></div>
+        </div>
+        <div className="scp-sidebar-label">ADMIN WORKSPACE</div>
+        <nav className="scp-side-nav" aria-label="Administrator navigation">
+          <button type="button"><LayoutDashboard size={19} />Dashboard</button>
+          <button type="button"><Users size={19} />Student Management</button>
+          <button type="button" className="active"><BriefcaseBusiness size={19} />Internship Management</button>
+          <button type="button"><GraduationCap size={19} />Career Categories</button>
+          <button type="button"><Target size={19} />Skills Management</button>
+          <button type="button"><BarChart3 size={19} />Reports &amp; Analytics</button>
+          <button type="button"><Settings size={19} />Settings</button>
+        </nav>
+        <div className="scp-sidebar-bottom">
+          <div className="scp-sidebar-help"><ShieldCheck size={18} /><span><b>Secure workspace</b><small>Administrator access</small></span></div>
+          <button type="button" className="scp-logout" onClick={handleLogout}><LogOut size={19} />Logout</button>
+        </div>
       </aside>
+      {mobileNavOpen && <button type="button" className="scp-mobile-scrim" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation" />}
 
-      <main className="sc-main">
-        <div className="sc-top">
-          <div className="sc-search"><Search size={17} /><input placeholder="Search internships, skills, or resources..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
-          <div className="sc-user"><Bell size={20} /><span className="sc-avatar">AD</span><div><b>Admin User</b><br />Administrator</div></div>
-        </div>
-
-        <header className="sc-hero">
-          <span className="sc-heroicon"><Briefcase /></span>
-          <div className="grow"><h1>Internship Management <em>v2.4 Active</em></h1><p>Create, update, publish and archive internship opportunities for students.</p></div>
-          <button className="sc-btn dark" onClick={exportCsv}><Upload size={15} />Export</button>
-          <button className="sc-btn grad" onClick={() => openForm(null)}><Plus size={15} />New Internship</button>
+      <main className="scp-main">
+        <header className="scp-topbar">
+          <button type="button" className="scp-mobile-menu" onClick={() => setMobileNavOpen((v) => !v)} aria-label="Toggle navigation"><Menu size={22} /></button>
+          <div className="scp-global-search"><Search size={19} /><input aria-label="Search internships" placeholder="Search internships, organizations, or skills..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+          <button type="button" className="scp-notification" aria-label="Notifications"><Bell size={22} /><i /></button>
+          <div className="scp-user-profile"><div className="scp-avatar">A</div><span><b>Administrator</b><small>Smart CareerPath</small></span><ChevronDown size={17} /></div>
         </header>
-        {msg && <div className={`sc-msg ${msg.error ? 'error' : ''}`} role="status">{msg.text}</div>}
 
-        <div className="sc-stats">
-          {cards.map(([label, n, Icon, color]) => (
-            <div className="sc-card sc-stat" key={label}>
-              <span style={{ color, background: `${color}22` }}><Icon /></span>
-              <div className="grow">{label}<b>{n}</b></div>
-              <progress style={{ accentColor: color }} value={n} max={internships.length || 1} />
-            </div>
-          ))}
-        </div>
-
-        <div className="sc-charts">
-          <div className="sc-card">
-            <h2>Internships by career category</h2>
-            <div className="sc-bars">
-              {careers.map((c) => <div key={c.id}><b>{count('career_path_id', c.id)}</b><span style={{ height: (count('career_path_id', c.id) * 80) / most }} /><small>{c.name}</small></div>)}
-            </div>
+        <section className="scp-hero">
+          <div className="scp-hero-copy">
+            <div className="scp-hero-icon"><BriefcaseBusiness size={29} /></div>
+            <div><span className="scp-eyebrow">ADMINISTRATION / CONTENT MANAGEMENT</span><h1>Internship Opportunities Management</h1><p>Create, view, update, publish and archive internship opportunities.<br className="scp-desktop-break" /> Associate internships with career categories and required technical skills.</p></div>
           </div>
-          <Donut title="Publication Status" labels={STATUSES} counts={STATUSES.map((s) => count('listing_status', s))} colors={['#22c55e', '#f59e0b', '#8b5cf6']} />
-          <Donut title="Listing Type" labels={TYPES} counts={TYPES.map((t) => count('listing_type', t))} colors={['#6366f1', '#0ea5e9', '#f97360']} />
-        </div>
+          <div className="scp-hero-art" aria-hidden="true"><div className="scp-art-circle"><BriefcaseBusiness size={54} /></div><div className="scp-art-checks"><CheckCircle2 /><CheckCircle2 /><CheckCircle2 /></div></div>
+        </section>
 
-        <div className="sc-body">
-          <section className="sc-card">
-            <h2>Internship Records</h2>
-            <div className="sc-tabs">{['All', ...STATUSES].map((f) => <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{f}</button>)}</div>
-            <div className="sc-scroll">
-              <table>
-                <thead><tr><th>Internship</th><th>Career category</th><th>Required skills</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+        {pageError && <div className="scp-alert scp-alert-error scp-page-alert"><CircleAlert size={18} />{pageError}<button type="button" onClick={() => refresh()}><RefreshCw size={15} /> Retry</button></div>}
+        {notice && <div className="scp-alert scp-alert-success scp-page-alert"><CheckCircle2 size={18} />{notice}<button type="button" onClick={() => setNotice('')} aria-label="Dismiss"><X size={16} /></button></div>}
+
+        <section className="scp-stats-grid" aria-label="Internship statistics">
+          <StatCard icon={BriefcaseBusiness} label="Total Internships" value={loading ? 'â€”' : stats.total} tone="blue" note="All managed records" />
+          <StatCard icon={CheckCircle2} label="Published" value={loading ? 'â€”' : stats.published} tone="green" note="Visible to students" />
+          <StatCard icon={FileText} label="Draft" value={loading ? 'â€”' : stats.draft} tone="purple" note="Not yet published" />
+          <StatCard icon={Archive} label="Archived" value={loading ? 'â€”' : stats.archived} tone="orange" note="Retained records" />
+        </section>
+
+        <section className="scp-records-panel">
+          <div className="scp-panel-tabs">
+            <div className="scp-tab-list" role="tablist" aria-label="Internship management views">
+              <button type="button" role="tab" aria-selected={activeTab === 'records'} className={activeTab === 'records' ? 'active' : ''} onClick={() => setActiveTab('records')}><ClipboardList size={19} />Internship Records</button>
+              <button type="button" role="tab" aria-selected={activeTab === 'analytics'} className={activeTab === 'analytics' ? 'active' : ''} onClick={() => setActiveTab('analytics')}><Activity size={19} />Analytics</button>
+            </div>
+            <button type="button" className="scp-button scp-button-primary scp-create-button" onClick={openCreate}><Plus size={19} />Create Internship</button>
+          </div>
+
+          {activeTab === 'records' ? <>
+            <div className="scp-filter-bar">
+              <label className="scp-table-search"><Search size={18} /><input placeholder="Search by title, organization, or keyword..." value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+              <label className="scp-select-wrap"><span className="sr-only">Filter by status</span><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>{STATUS_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></label>
+              <label className="scp-select-wrap"><span className="sr-only">Filter by listing type</span><select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>{TYPE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></label>
+              <label className="scp-select-wrap scp-career-select"><span className="sr-only">Filter by career category</span><select value={careerFilter} onChange={(e) => setCareerFilter(e.target.value)}><option value="All Career Categories">All Career Categories</option>{careerPaths.map((career) => <option key={career.id} value={career.id}>{career.name}</option>)}</select><ChevronDown size={16} /></label>
+              <button type="button" className="scp-reset-button" onClick={resetFilters}><RefreshCw size={16} />Reset</button>
+            </div>
+
+            <div className="scp-table-wrap">
+              <table className="scp-table">
+                <thead><tr><th className="scp-number-col">#</th><th>Internship Title</th><th>Organization</th><th>Career Category</th><th>Required Skills</th><th>Listing Type</th><th>Status</th><th>Actions</th></tr></thead>
                 <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id}>
-                      <td><div className="sc-name"><i>{r.title[0]}</i><div><b>{r.title}</b><small>{r.listing_type === 'Real' && !(r.source_url && r.checked_at) ? 'Source not verified' : r.company_name}</small></div></div></td>
-                      <td>{nameOf(careers, r.career_path_id)}</td>
-                      <td>{r.internship_skills.map((s) => <span className="sc-chip" key={s.skill_id}>{nameOf(skills, s.skill_id)}</span>)}</td>
-                      <td><span className={`sc-badge ${r.listing_type}`}>{r.listing_type}</span></td>
-                      <td><span className={`sc-badge ${r.listing_status}`}>{r.listing_status}</span></td>
-                      <td className="sc-actions">
-                        <button title="Edit" disabled={busy} onClick={() => openForm(r)}><Pencil size={14} /></button>
-                        {r.listing_status === 'Draft' && <button title="Publish" disabled={busy} onClick={() => publish(r)}><ArrowUp size={14} /></button>}
-                        {r.listing_status !== 'Archived' && <button title="Archive" disabled={busy} onClick={() => window.confirm(`Archive "${r.title}"?`) && run(() => setStatus(r.id, 'Archived'), 'Internship archived.')}><Trash2 size={14} /></button>}
-                      </td>
-                    </tr>
-                  ))}
-                  {!rows.length && <tr><td colSpan="6">No internships found.</td></tr>}
+                  {loading ? <tr><td colSpan="8"><div className="scp-table-state"><span className="scp-spinner" />Loading internship records...</div></td></tr>
+                    : pageRecords.length === 0 ? <tr><td colSpan="8"><div className="scp-table-state"><div className="scp-empty-icon"><Filter size={23} /></div><b>No internships found</b><span>Try changing your search or filters, or create a new internship.</span></div></td></tr>
+                    : pageRecords.map((record, index) => <tr key={record.id}>
+                      <td className="scp-number-col">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
+                      <td><div className="scp-title-cell"><b>{record.title}</b>{record.listing_type === 'Demo' && <span className="scp-mini-tag demo">Demo</span>}{record.listing_type === 'Historical' && <span className="scp-mini-tag historical">Historical</span>}</div></td>
+                      <td><span className="scp-company">{record.company_name || 'â€”'}</span></td>
+                      <td><span className="scp-career-pill">{record.career?.name || 'Unavailable'}</span></td>
+                      <td><div className="scp-skill-chips">{(record.requiredSkills || []).slice(0, 3).map((skill) => <span key={skill.id}>{skill.name}</span>)}{(record.requiredSkills || []).length > 3 && <span>+{record.requiredSkills.length - 3}</span>}{!record.requiredSkills?.length && <small>None selected</small>}</div></td>
+                      <td><TypeBadge value={record.listing_type} /></td>
+                      <td><StatusBadge value={record.listing_status} /></td>
+                      <td><div className="scp-row-actions">
+                        <button type="button" title="View details" aria-label={`View ${record.title}`} onClick={() => setViewRecord(record)}><Eye size={17} /></button>
+                        <button type="button" title="Edit internship" aria-label={`Edit ${record.title}`} onClick={() => openEdit(record)}><Edit3 size={17} /></button>
+                        {record.listing_status !== 'Archived'
+                          ? <button type="button" title="Archive internship" aria-label={`Archive ${record.title}`} disabled={busyRecordId === record.id} onClick={() => handleStatusChange(record, 'Archived')}><Archive size={17} /></button>
+                          : <button type="button" title="Restore as draft" aria-label={`Restore ${record.title} as draft`} disabled={busyRecordId === record.id} onClick={() => handleStatusChange(record, 'Draft')}><RefreshCw size={17} /></button>}
+                        <div className="scp-more-wrap"><button type="button" title="More actions" aria-label={`More actions for ${record.title}`} onClick={(e) => { const menu = e.currentTarget.nextElementSibling; menu.hidden = !menu.hidden; }}><span>...</span></button><div className="scp-more-menu" hidden>
+                          {record.listing_status !== 'Published' && record.listing_status !== 'Archived' && <button type="button" onClick={(e) => { e.currentTarget.parentElement.hidden = true; handleStatusChange(record, 'Published'); }}>Publish</button>}
+                          {record.listing_status === 'Published' && <button type="button" onClick={(e) => { e.currentTarget.parentElement.hidden = true; handleStatusChange(record, 'Draft'); }}>Move to Draft</button>}
+                          {record.listing_status === 'Archived' && <button type="button" onClick={(e) => { e.currentTarget.parentElement.hidden = true; handleStatusChange(record, 'Draft'); }}>Restore as Draft</button>}
+                        </div></div>
+                      </div></td>
+                    </tr>)}
                 </tbody>
               </table>
             </div>
-          </section>
-          <InternshipForm key={formKey} record={editing} careers={careers} skills={skills} busy={busy} onCancel={() => openForm(null)}
-            onSave={(values, ids) => run(() => saveInternship(editing?.id, values, ids, editing?.listing_status), 'Internship saved.')} />
+
+            <div className="scp-table-footer">
+              <span>Showing <b>{filteredRecords.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}â€“{Math.min(currentPage * PAGE_SIZE, filteredRecords.length)}</b> of <b>{filteredRecords.length}</b> internships</span>
+              <div className="scp-pagination">
+                <button type="button" aria-label="First page" disabled={currentPage === 1} onClick={() => setPage(1)}><ChevronsLeft size={17} /></button>
+                <button type="button" aria-label="Previous page" disabled={currentPage === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}><ChevronLeft size={17} /></button>
+                <span>Page {currentPage} of {totalPages}</span>
+                <button type="button" aria-label="Next page" disabled={currentPage === totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}><ChevronRight size={17} /></button>
+                <button type="button" aria-label="Last page" disabled={currentPage === totalPages} onClick={() => setPage(totalPages)}><ChevronsRight size={17} /></button>
+              </div>
+            </div>
+          </> : <div className="scp-analytics-view">
+  <div className="scp-analytics-heading">
+    <div>
+      <span className="scp-chart-eyebrow">PERFORMANCE INSIGHTS</span>
+      <h2>Analytics Overview</h2>
+      <p>Explore internship distribution and publication status.</p>
+    </div>
+    <span className="scp-live-label"><i />Live database totals</span>
+  </div>
+
+  <div className="scp-analytics-summary">
+    <article className="scp-analytics-summary-card total">
+      <span className="scp-summary-icon">▦</span>
+      <div><small>Total Internships</small><strong>{loading ? '—' : stats.total}</strong><span>All internship records</span></div>
+    </article>
+    <article className="scp-analytics-summary-card published">
+      <span className="scp-summary-icon">✓</span>
+      <div><small>Published</small><strong>{loading ? '—' : stats.published}</strong><span>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}% of total records</span></div>
+    </article>
+    <article className="scp-analytics-summary-card draft">
+      <span className="scp-summary-icon">◷</span>
+      <div><small>Draft</small><strong>{loading ? '—' : stats.draft}</strong><span>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}% of total records</span></div>
+    </article>
+    <article className="scp-analytics-summary-card archived">
+      <span className="scp-summary-icon">▤</span>
+      <div><small>Archived</small><strong>{loading ? '—' : stats.archived}</strong><span>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}% of total records</span></div>
+    </article>
+  </div>
+
+  <div className="scp-chart-grid">
+    <article className="scp-chart-card scp-bar-card">
+      <div className="scp-chart-card-heading">
+        <div><span className="scp-chart-eyebrow">CATEGORY BREAKDOWN</span><h3>Internships by Career Path</h3><p>Number of opportunities in each career category</p></div>
+        <span className="scp-chart-heading-icon">▥</span>
+      </div>
+      <div className="scp-bar-chart">
+        {careerPaths.length ? careerPaths.map((career) => {
+          const count = records.filter((record) => record.career_path_id === career.id).length;
+          const maxCount = Math.max(1, ...careerPaths.map((item) => records.filter((record) => record.career_path_id === item.id).length));
+          return <div className="scp-bar-row" key={career.id}>
+            <div className="scp-bar-label" title={career.name}>{career.name}</div>
+            <div className="scp-bar-track"><div className="scp-bar-fill" style={{ width: `${count / maxCount * 100}%` }} /></div>
+            <strong className="scp-bar-value">{loading ? '—' : count}</strong>
+          </div>;
+        }) : <div className="scp-chart-empty">No career categories available.</div>}
+      </div>
+      <div className="scp-chart-footnote"><span className="scp-chart-dot blue" /> Internship records per career path</div>
+    </article>
+
+    <article className="scp-chart-card scp-donut-card">
+      <div className="scp-chart-card-heading">
+        <div><span className="scp-chart-eyebrow">STATUS DISTRIBUTION</span><h3>Internship Status</h3><p>Current publication breakdown</p></div>
+        <span className="scp-chart-heading-icon">◉</span>
+      </div>
+      <div className="scp-donut-area">
+        <div className="scp-donut" style={{
+          background: `conic-gradient(#16a36a 0% ${stats.total ? stats.published / stats.total * 100 : 0}%, #8b5cf6 ${stats.total ? stats.published / stats.total * 100 : 0}% ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}%, #f59e0b ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}% 100%)`
+        }}>
+          <div className="scp-donut-center"><strong>{loading ? '—' : stats.total}</strong><span>Total Records</span></div>
         </div>
+      </div>
+      <div className="scp-donut-legend">
+        <div><i className="published-dot" /><span>Published</span><strong>{stats.published}</strong><small>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}%</small></div>
+        <div><i className="draft-dot" /><span>Draft</span><strong>{stats.draft}</strong><small>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}%</small></div>
+        <div><i className="archived-dot" /><span>Archived</span><strong>{stats.archived}</strong><small>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}%</small></div>
+      </div>
+    </article>
+  </div>
+
+  <div className="scp-analytics-note">
+    <ShieldCheck size={20} />
+    <span><b>Data integrity reminder</b><small>Only Published opportunities are intended for student-facing browsing. Draft and Archived records remain available in this administrator view.</small></span>
+  </div>
+</div>}        </section>
+        <footer className="scp-page-footer">Â© {new Date().getFullYear()} Smart CareerPath <span>Administrator Internship Management</span></footer>
       </main>
+
+      <InternshipForm open={formOpen} onClose={() => { if (!saving) setFormOpen(false); }} onSave={handleSave} internship={editingRecord} careerPaths={careerPaths} skills={skills} saving={saving} />
+
+      {viewRecord && <div className="scp-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setViewRecord(null); }}>
+        <section className="scp-modal scp-detail-modal" role="dialog" aria-modal="true" aria-labelledby="scp-detail-title">
+          <header className="scp-modal-header"><div className="scp-modal-heading-icon"><Eye size={22} /></div><div><h2 id="scp-detail-title">Internship Details</h2><p>Saved information from the internship catalogue.</p></div><button type="button" className="scp-icon-button" onClick={() => setViewRecord(null)} aria-label="Close"><X size={20} /></button></header>
+          <div className="scp-detail-content"><div className="scp-detail-title"><h3>{viewRecord.title}</h3><div><TypeBadge value={viewRecord.listing_type} /><StatusBadge value={viewRecord.listing_status} /></div></div>
+            <dl className="scp-detail-grid"><div><dt>Organization</dt><dd>{viewRecord.company_name || 'Not provided'}</dd></div><div><dt>Career Category</dt><dd>{viewRecord.career?.name || 'Unavailable'}</dd></div><div><dt>Source checked</dt><dd>{formatDate(viewRecord.checked_at)}</dd></div><div><dt>Source URL</dt><dd>{viewRecord.source_url ? <a href={viewRecord.source_url} target="_blank" rel="noreferrer">Open source</a> : 'Not provided'}</dd></div></dl>
+            <div className="scp-detail-section"><b>Description</b><p>{viewRecord.description || 'No description provided.'}</p></div><div className="scp-detail-section"><b>Eligibility Notes</b><p>{viewRecord.eligibility_notes || 'No eligibility notes provided.'}</p></div>
+            <div className="scp-detail-section"><b>Required Technical Skills</b><div className="scp-detail-skills">{viewRecord.requiredSkills?.length ? viewRecord.requiredSkills.map((skill) => <span key={skill.id}>{skill.name}</span>) : <p>No required skills associated.</p>}</div></div>
+          </div><footer className="scp-form-footer"><button type="button" className="scp-button scp-button-light" onClick={() => setViewRecord(null)}>Close</button><button type="button" className="scp-button scp-button-primary" onClick={() => { setViewRecord(null); openEdit(viewRecord); }}><Edit3 size={16} />Edit Internship</button></footer>
+        </section>
+      </div>}
     </div>
   );
 }
+
+
+
+
