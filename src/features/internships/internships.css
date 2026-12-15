@@ -946,3 +946,314 @@
   }
 }
 
+
+/* SCP MODERN ANALYTICS CHARTS */
+
+.scp-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.scp-chart-card {
+  background: #ffffff;
+  border: 1px solid #e8eef7;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 8px 28px rgba(30, 55, 90, .055);
+  min-width: 0;
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+
+.scp-chart-card:hover {
+  box-shadow: 0 14px 35px rgba(30, 55, 90, .09);
+  transform: translateY(-2px);
+}
+
+.scp-chart-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.scp-chart-card-heading h3 {
+  margin: 7px 0 5px;
+  color: #1e3150;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.scp-chart-card-heading p {
+  margin: 0;
+  color: #8996a8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.scp-chart-heading-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #edf5ff;
+  color: #347ed4;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+/* VERTICAL BAR CHART */
+
+.scp-modern-bar-chart {
+  width: 100%;
+}
+
+.scp-modern-bar-plot {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 14px;
+  height: 245px;
+  padding: 10px 8px 0;
+  border-bottom: 1px solid #e8eef7;
+  background-image: linear-gradient(to bottom, #edf1f7 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.scp-modern-bar-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.scp-modern-bar-value {
+  color: #263b5b;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.scp-modern-bar-track {
+  width: min(68%, 65px);
+  height: 165px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #f1f4f9;
+  border-radius: 10px 10px 4px 4px;
+}
+
+.scp-modern-bar-fill {
+  width: 100%;
+  min-height: 0;
+  border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(180deg, #62a9ff 0%, #347de0 100%);
+  box-shadow: 0 4px 12px rgba(52, 125, 224, .2);
+  transition: height .6s cubic-bezier(.2,.8,.2,1);
+}
+
+.scp-modern-bar-column:hover .scp-modern-bar-fill {
+  filter: brightness(1.1);
+}
+
+.scp-modern-bar-label {
+  width: 100%;
+  color: #64758e;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.scp-modern-chart-empty {
+  padding: 60px 10px;
+  color: #8996a8;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* MODERN DONUT / PIE CHART */
+
+.scp-modern-donut-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0 24px;
+}
+
+.scp-modern-donut {
+  width: 195px;
+  height: 195px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 10px 25px rgba(35, 60, 95, .09);
+  transition: transform .3s ease;
+}
+
+.scp-modern-donut:hover {
+  transform: scale(1.04);
+}
+
+.scp-modern-donut::before {
+  content: "";
+  position: absolute;
+  width: 137px;
+  height: 137px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #f0f3f8;
+}
+
+.scp-modern-donut-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.scp-modern-donut-center strong {
+  color: #1e3150;
+  font-size: 34px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.scp-modern-donut-center span {
+  color: #8b98aa;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scp-modern-donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid #edf1f6;
+}
+
+.scp-modern-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 3px;
+  border-bottom: 1px solid #f0f3f7;
+}
+
+.scp-modern-legend-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+}
+
+.scp-modern-legend-dot.published { background: #16a36a; }
+.scp-modern-legend-dot.draft { background: #8b5cf6; }
+.scp-modern-legend-dot.archived { background: #f59e0b; }
+
+.scp-modern-legend-label {
+  color: #60728c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scp-modern-legend-item strong {
+  margin-left: auto;
+  color: #263b5b;
+  font-size: 13px;
+}
+
+.scp-modern-legend-item small {
+  min-width: 40px;
+  color: #8996a8;
+  font-size: 11px;
+  text-align: right;
+}
+
+.scp-chart-footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+  color: #8996a8;
+  font-size: 11px;
+}
+
+.scp-chart-dot.blue {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #347de0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .scp-chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .scp-modern-donut {
+    width: 175px;
+    height: 175px;
+  }
+
+  .scp-modern-donut::before {
+    width: 123px;
+    height: 123px;
+  }
+}
+
+@media (max-width: 600px) {
+  .scp-chart-card {
+    padding: 18px 14px;
+    border-radius: 15px;
+  }
+
+  .scp-chart-card-heading h3 {
+    font-size: 16px;
+  }
+
+  .scp-chart-card-heading p {
+    font-size: 11px;
+  }
+
+  .scp-modern-bar-plot {
+    height: 215px;
+    gap: 7px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .scp-modern-bar-track {
+    height: 140px;
+    width: 65%;
+  }
+
+  .scp-modern-bar-label {
+    font-size: 9px;
+  }
+
+  .scp-modern-donut {
+    width: 165px;
+    height: 165px;
+  }
+
+  .scp-modern-donut::before {
+    width: 115px;
+    height: 115px;
+  }
+
+  .scp-modern-donut-center strong {
+    font-size: 29px;
+  }
+}

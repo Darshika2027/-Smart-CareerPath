@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, Archive, ArrowDown, ArrowUp, BarChart3, Bell, BriefcaseBusiness,
   CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft,
@@ -280,37 +280,88 @@ export default function InternshipManagement({ onLogout }) {
         <div><span className="scp-chart-eyebrow">CATEGORY BREAKDOWN</span><h3>Internships by Career Path</h3><p>Number of opportunities in each career category</p></div>
         <span className="scp-chart-heading-icon">▥</span>
       </div>
-      <div className="scp-bar-chart">
-        {careerPaths.length ? careerPaths.map((career) => {
-          const count = records.filter((record) => record.career_path_id === career.id).length;
-          const maxCount = Math.max(1, ...careerPaths.map((item) => records.filter((record) => record.career_path_id === item.id).length));
-          return <div className="scp-bar-row" key={career.id}>
-            <div className="scp-bar-label" title={career.name}>{career.name}</div>
-            <div className="scp-bar-track"><div className="scp-bar-fill" style={{ width: `${count / maxCount * 100}%` }} /></div>
-            <strong className="scp-bar-value">{loading ? '—' : count}</strong>
-          </div>;
-        }) : <div className="scp-chart-empty">No career categories available.</div>}
-      </div>
-      <div className="scp-chart-footnote"><span className="scp-chart-dot blue" /> Internship records per career path</div>
-    </article>
+      <div className="scp-modern-bar-chart">
+  {careerPaths.length ? (
+    <div className="scp-modern-bar-plot">
+      {careerPaths.map((career) => {
+        const count = records.filter(
+          (record) => record.career_path_id === career.id
+        ).length;
+
+        const maxCount = Math.max(
+          1,
+          ...careerPaths.map((item) =>
+            records.filter((record) => record.career_path_id === item.id).length
+          )
+        );
+
+        const height = count === 0 ? 0 : Math.max(8, (count / maxCount) * 100);
+
+        return (
+          <div className="scp-modern-bar-column" key={career.id}>
+            <strong className="scp-modern-bar-value">{count}</strong>
+            <div className="scp-modern-bar-track">
+              <div
+                className="scp-modern-bar-fill"
+                style={{ height: `${height}%` }}
+              />
+            </div>
+            <span className="scp-modern-bar-label" title={career.name}>
+              {career.name}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <div className="scp-modern-chart-empty">No career path data available.</div>
+  )}
+</div>
+<div className="scp-chart-footnote">
+  <span className="scp-chart-dot blue" />
+  Internship records per career path
+</div>
+</article>
 
     <article className="scp-chart-card scp-donut-card">
       <div className="scp-chart-card-heading">
         <div><span className="scp-chart-eyebrow">STATUS DISTRIBUTION</span><h3>Internship Status</h3><p>Current publication breakdown</p></div>
         <span className="scp-chart-heading-icon">◉</span>
       </div>
-      <div className="scp-donut-area">
-        <div className="scp-donut" style={{
-          background: `conic-gradient(#16a36a 0% ${stats.total ? stats.published / stats.total * 100 : 0}%, #8b5cf6 ${stats.total ? stats.published / stats.total * 100 : 0}% ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}%, #f59e0b ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}% 100%)`
-        }}>
-          <div className="scp-donut-center"><strong>{loading ? '—' : stats.total}</strong><span>Total Records</span></div>
-        </div>
-      </div>
-      <div className="scp-donut-legend">
-        <div><i className="published-dot" /><span>Published</span><strong>{stats.published}</strong><small>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}%</small></div>
-        <div><i className="draft-dot" /><span>Draft</span><strong>{stats.draft}</strong><small>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}%</small></div>
-        <div><i className="archived-dot" /><span>Archived</span><strong>{stats.archived}</strong><small>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}%</small></div>
-      </div>
+      <div className="scp-modern-donut-area">
+  <div
+    className="scp-modern-donut"
+    style={{
+      background: `conic-gradient(
+        #16a36a 0% ${stats.total ? stats.published / stats.total * 100 : 0}%,
+        #8b5cf6 ${stats.total ? stats.published / stats.total * 100 : 0}% ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}%,
+        #f59e0b ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}% 100%
+      )`
+    }}
+  >
+    <div className="scp-modern-donut-center">
+      <strong>{loading ? '—' : stats.total}</strong>
+      <span>Total Records</span>
+    </div>
+  </div>
+</div>
+
+<div className="scp-modern-donut-legend">
+  {[
+    { label: 'Published', value: stats.published, tone: 'published' },
+    { label: 'Draft', value: stats.draft, tone: 'draft' },
+    { label: 'Archived', value: stats.archived, tone: 'archived' }
+  ].map((item) => (
+    <div className="scp-modern-legend-item" key={item.label}>
+      <span className={`scp-modern-legend-dot ${item.tone}`} />
+      <span className="scp-modern-legend-label">{item.label}</span>
+      <strong>{item.value}</strong>
+      <small>
+        {stats.total ? Math.round(item.value / stats.total * 100) : 0}%
+      </small>
+    </div>
+  ))}
+</div>
     </article>
   </div>
 
@@ -337,7 +388,3 @@ export default function InternshipManagement({ onLogout }) {
     </div>
   );
 }
-
-
-
-
