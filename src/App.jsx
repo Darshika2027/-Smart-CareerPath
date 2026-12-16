@@ -20,6 +20,7 @@ import {
 import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
+import InternshipBrowsing from "./InternshipBrowsing";
 
 import "./App.css";
 
@@ -366,7 +367,15 @@ function App() {
     setMessage("");
     setCurrentScreen("register");
   }
+// Temporary Internship UI Preview (development only)
+const isInternshipPreview =
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get("preview") ===
+    "internships";
 
+if (isInternshipPreview) {
+  return <InternshipBrowsing />;
+}
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
   }
