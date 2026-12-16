@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, Archive, ArrowDown, ArrowUp, BarChart3, Bell, BriefcaseBusiness,
   CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft,
@@ -10,6 +10,8 @@ import InternshipForm from './InternshipForm';
 import { loadAll, saveInternship, setStatus } from './internshipService';
 import './internships.css';
 
+
+import InternshipDetailsPage from "./InternshipDetailsPage";
 const PAGE_SIZE = 6;
 const STATUS_OPTIONS = ['All Status', 'Published', 'Draft', 'Archived'];
 const TYPE_OPTIONS = ['All Listing Types', 'Real', 'Demo', 'Historical'];
@@ -224,7 +226,7 @@ export default function InternshipManagement({ onLogout }) {
                         {record.listing_status !== 'Archived'
                           ? <button type="button" title="Archive internship" aria-label={`Archive ${record.title}`} disabled={busyRecordId === record.id} onClick={() => handleStatusChange(record, 'Archived')}><Archive size={17} /></button>
                           : <button type="button" title="Restore as draft" aria-label={`Restore ${record.title} as draft`} disabled={busyRecordId === record.id} onClick={() => handleStatusChange(record, 'Draft')}><RefreshCw size={17} /></button>}
-                        <div className="scp-more-wrap"><button type="button" title="More actions" aria-label={`More actions for ${record.title}`} onClick={(e) => { const menu = e.currentTarget.nextElementSibling; menu.hidden = !menu.hidden; }}><span>...</span></button><div className="scp-more-menu" hidden>
+                        <div className="scp-more-wrap"><button type="button" title="More actions" aria-label={`More actions for ${record.title}`} onClick={(e) => { const menu = e.currentTarget.nextElementSibling; menu.hidden = !menu.hidden; }}><span>â€¢â€¢â€¢</span></button><div className="scp-more-menu" hidden>
                           {record.listing_status !== 'Published' && record.listing_status !== 'Archived' && <button type="button" onClick={(e) => { e.currentTarget.parentElement.hidden = true; handleStatusChange(record, 'Published'); }}>Publish</button>}
                           {record.listing_status === 'Published' && <button type="button" onClick={(e) => { e.currentTarget.parentElement.hidden = true; handleStatusChange(record, 'Draft'); }}>Move to Draft</button>}
                           {record.listing_status === 'Archived' && <button type="button" onClick={(e) => { e.currentTarget.parentElement.hidden = true; handleStatusChange(record, 'Draft'); }}>Restore as Draft</button>}
@@ -246,145 +248,31 @@ export default function InternshipManagement({ onLogout }) {
               </div>
             </div>
           </> : <div className="scp-analytics-view">
-  <div className="scp-analytics-heading">
-    <div>
-      <span className="scp-chart-eyebrow">PERFORMANCE INSIGHTS</span>
-      <h2>Analytics Overview</h2>
-      <p>Explore internship distribution and publication status.</p>
-    </div>
-    <span className="scp-live-label"><i />Live database totals</span>
-  </div>
-
-  <div className="scp-analytics-summary">
-    <article className="scp-analytics-summary-card total">
-      <span className="scp-summary-icon">▦</span>
-      <div><small>Total Internships</small><strong>{loading ? '—' : stats.total}</strong><span>All internship records</span></div>
-    </article>
-    <article className="scp-analytics-summary-card published">
-      <span className="scp-summary-icon">✓</span>
-      <div><small>Published</small><strong>{loading ? '—' : stats.published}</strong><span>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}% of total records</span></div>
-    </article>
-    <article className="scp-analytics-summary-card draft">
-      <span className="scp-summary-icon">◷</span>
-      <div><small>Draft</small><strong>{loading ? '—' : stats.draft}</strong><span>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}% of total records</span></div>
-    </article>
-    <article className="scp-analytics-summary-card archived">
-      <span className="scp-summary-icon">▤</span>
-      <div><small>Archived</small><strong>{loading ? '—' : stats.archived}</strong><span>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}% of total records</span></div>
-    </article>
-  </div>
-
-  <div className="scp-chart-grid">
-    <article className="scp-chart-card scp-bar-card">
-      <div className="scp-chart-card-heading">
-        <div><span className="scp-chart-eyebrow">CATEGORY BREAKDOWN</span><h3>Internships by Career Path</h3><p>Number of opportunities in each career category</p></div>
-        <span className="scp-chart-heading-icon">▥</span>
-      </div>
-      <div className="scp-modern-bar-chart">
-  {careerPaths.length ? (
-    <div className="scp-modern-bar-plot">
-      {careerPaths.map((career) => {
-        const count = records.filter(
-          (record) => record.career_path_id === career.id
-        ).length;
-
-        const maxCount = Math.max(
-          1,
-          ...careerPaths.map((item) =>
-            records.filter((record) => record.career_path_id === item.id).length
-          )
-        );
-
-        const height = count === 0 ? 0 : Math.max(8, (count / maxCount) * 100);
-
-        return (
-          <div className="scp-modern-bar-column" key={career.id}>
-            <strong className="scp-modern-bar-value">{count}</strong>
-            <div className="scp-modern-bar-track">
-              <div
-                className="scp-modern-bar-fill"
-                style={{ height: `${height}%` }}
-              />
+            <div className="scp-analytics-heading"><div><h2>Internship Overview</h2><p>Summary calculated from the internship records currently stored in Supabase.</p></div><span className="scp-live-label"><i />Live database totals</span></div>
+            <div className="scp-analytics-grid">
+              {[['Published', stats.published, 'green'], ['Draft', stats.draft, 'purple'], ['Archived', stats.archived, 'orange']].map(([label, value, tone]) => <div className="scp-analytics-card" key={label}><div><span>{label}</span><b>{loading ? 'â€”' : value}</b></div><div className="scp-analytics-track"><i className={tone} style={{ width: `${stats.total ? (value / stats.total) * 100 : 0}%` }} /></div><small>{stats.total ? Math.round((value / stats.total) * 100) : 0}% of all records</small></div>)}
             </div>
-            <span className="scp-modern-bar-label" title={career.name}>
-              {career.name}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  ) : (
-    <div className="scp-modern-chart-empty">No career path data available.</div>
-  )}
-</div>
-<div className="scp-chart-footnote">
-  <span className="scp-chart-dot blue" />
-  Internship records per career path
-</div>
-</article>
-
-    <article className="scp-chart-card scp-donut-card">
-      <div className="scp-chart-card-heading">
-        <div><span className="scp-chart-eyebrow">STATUS DISTRIBUTION</span><h3>Internship Status</h3><p>Current publication breakdown</p></div>
-        <span className="scp-chart-heading-icon">◉</span>
-      </div>
-      <div className="scp-modern-donut-area">
-  <div
-    className="scp-modern-donut"
-    style={{
-      background: `conic-gradient(
-        #16a36a 0% ${stats.total ? stats.published / stats.total * 100 : 0}%,
-        #8b5cf6 ${stats.total ? stats.published / stats.total * 100 : 0}% ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}%,
-        #f59e0b ${stats.total ? (stats.published + stats.draft) / stats.total * 100 : 0}% 100%
-      )`
-    }}
-  >
-    <div className="scp-modern-donut-center">
-      <strong>{loading ? '—' : stats.total}</strong>
-      <span>Total Records</span>
-    </div>
-  </div>
-</div>
-
-<div className="scp-modern-donut-legend">
-  {[
-    { label: 'Published', value: stats.published, tone: 'published' },
-    { label: 'Draft', value: stats.draft, tone: 'draft' },
-    { label: 'Archived', value: stats.archived, tone: 'archived' }
-  ].map((item) => (
-    <div className="scp-modern-legend-item" key={item.label}>
-      <span className={`scp-modern-legend-dot ${item.tone}`} />
-      <span className="scp-modern-legend-label">{item.label}</span>
-      <strong>{item.value}</strong>
-      <small>
-        {stats.total ? Math.round(item.value / stats.total * 100) : 0}%
-      </small>
-    </div>
-  ))}
-</div>
-    </article>
-  </div>
-
-  <div className="scp-analytics-note">
-    <ShieldCheck size={20} />
-    <span><b>Data integrity reminder</b><small>Only Published opportunities are intended for student-facing browsing. Draft and Archived records remain available in this administrator view.</small></span>
-  </div>
-</div>}        </section>
+            <div className="scp-analytics-note"><ShieldCheck size={20} /><span><b>Data integrity reminder</b><small>Only Published opportunities are intended for student-facing browsing. Draft and Archived records remain available in this administrator view.</small></span></div>
+          </div>}
+        </section>
         <footer className="scp-page-footer">Â© {new Date().getFullYear()} Smart CareerPath <span>Administrator Internship Management</span></footer>
       </main>
 
       <InternshipForm open={formOpen} onClose={() => { if (!saving) setFormOpen(false); }} onSave={handleSave} internship={editingRecord} careerPaths={careerPaths} skills={skills} saving={saving} />
 
-      {viewRecord && <div className="scp-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setViewRecord(null); }}>
-        <section className="scp-modal scp-detail-modal" role="dialog" aria-modal="true" aria-labelledby="scp-detail-title">
-          <header className="scp-modal-header"><div className="scp-modal-heading-icon"><Eye size={22} /></div><div><h2 id="scp-detail-title">Internship Details</h2><p>Saved information from the internship catalogue.</p></div><button type="button" className="scp-icon-button" onClick={() => setViewRecord(null)} aria-label="Close"><X size={20} /></button></header>
-          <div className="scp-detail-content"><div className="scp-detail-title"><h3>{viewRecord.title}</h3><div><TypeBadge value={viewRecord.listing_type} /><StatusBadge value={viewRecord.listing_status} /></div></div>
-            <dl className="scp-detail-grid"><div><dt>Organization</dt><dd>{viewRecord.company_name || 'Not provided'}</dd></div><div><dt>Career Category</dt><dd>{viewRecord.career?.name || 'Unavailable'}</dd></div><div><dt>Source checked</dt><dd>{formatDate(viewRecord.checked_at)}</dd></div><div><dt>Source URL</dt><dd>{viewRecord.source_url ? <a href={viewRecord.source_url} target="_blank" rel="noreferrer">Open source</a> : 'Not provided'}</dd></div></dl>
-            <div className="scp-detail-section"><b>Description</b><p>{viewRecord.description || 'No description provided.'}</p></div><div className="scp-detail-section"><b>Eligibility Notes</b><p>{viewRecord.eligibility_notes || 'No eligibility notes provided.'}</p></div>
-            <div className="scp-detail-section"><b>Required Technical Skills</b><div className="scp-detail-skills">{viewRecord.requiredSkills?.length ? viewRecord.requiredSkills.map((skill) => <span key={skill.id}>{skill.name}</span>) : <p>No required skills associated.</p>}</div></div>
-          </div><footer className="scp-form-footer"><button type="button" className="scp-button scp-button-light" onClick={() => setViewRecord(null)}>Close</button><button type="button" className="scp-button scp-button-primary" onClick={() => { setViewRecord(null); openEdit(viewRecord); }}><Edit3 size={16} />Edit Internship</button></footer>
-        </section>
-      </div>}
+      {viewRecord && (
+  <InternshipDetailsPage
+    record={viewRecord}
+    onBack={() => setViewRecord(null)}
+    onEdit={() => {
+      const selected = viewRecord;
+      setViewRecord(null);
+      openEdit(selected);
+    }}
+    onLogout={onLogout}
+  />
+)}
     </div>
   );
 }
+

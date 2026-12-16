@@ -1,0 +1,6 @@
+Category,Test,Status,Details
+"Authentication","Login form detection","FAIL","Email or password input not found. Check login page selectors."
+"Authentication","Authenticated admin tests","WARN","Admin login did not complete; protected tests skipped."
+"JavaScript","Browser console errors","PASS",""
+"JavaScript","Runtime errors","PASS",""
+"Network","Failed request 1","WARN","http://127.0.0.1:5173/: net::ERR_CONNECTION_REFUSED"

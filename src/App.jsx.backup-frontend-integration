@@ -1,0 +1,60 @@
+﻿import React, { useState } from "react";
+import InternshipDetailsPage from "./features/internships/InternshipDetailsPage";
+
+const DEMO_INTERNSHIP = {
+  id: "demo-internship-001",
+  title: "Software Engineering Intern",
+  company_name: "Demo Company A",
+  listing_type: "Demo",
+  listing_status: "Published",
+  description:
+    "Sample opportunity for academic testing. Work on realistic software development tasks using modern technologies, collaborate with a team and gain practical experience in the software development lifecycle.",
+  career: {
+    name: "Software Engineering"
+  },
+  requiredSkills: [
+    { id: "react", name: "React" },
+    { id: "java", name: "Java" },
+    { id: "sql", name: "SQL" }
+  ],
+  source_url: "https://example.com/internship",
+  verification_details:
+    "Academic demo record for testing purposes."
+};
+
+export default function App() {
+  const [record, setRecord] = useState(DEMO_INTERNSHIP);
+  const [message, setMessage] = useState("");
+
+  function handleEdit() {
+    setMessage(
+      "Frontend preview: connect the existing Internship Edit form to enable editing."
+    );
+  }
+
+  function handleBack() {
+    setMessage("Internship Details preview is currently open.");
+  }
+
+  function handleLogout() {
+    setMessage("Logout will be connected to Supabase authentication.");
+  }
+
+  return (
+    <>
+      <InternshipDetailsPage
+        record={record}
+        onBack={handleBack}
+        onEdit={handleEdit}
+        onLogout={handleLogout}
+      />
+
+      {message && (
+        <div className="preview-message" role="status">
+          <span>{message}</span>
+          <button onClick={() => setMessage("")}>Close</button>
+        </div>
+      )}
+    </>
+  );
+}

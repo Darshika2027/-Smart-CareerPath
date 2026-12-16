@@ -1,6 +1,32 @@
-import { createClient } from "@supabase/supabase-js";
+﻿import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+const hasConfiguration =
+  typeof supabaseUrl === "string" &&
+  supabaseUrl.startsWith("https://") &&
+  typeof supabaseAnonKey === "string" &&
+  supabaseAnonKey.length > 20;
+
+function configurationError() {
+  return new Error(
+    "Supabase configuration is missing. Add valid VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY values to the project's .env file, then restart the Vite server."
+  );
+}
+
+export const supabase = hasConfiguration
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : {
+      auth: {
+        getUser: async () => ({
+          data: { user: null },
+          error: configurationError(),
+        }),
+      },
+      from: () => {
+        throw configurationError();
+      },
+    };
+
+export const isSupabaseConfigured = hasConfiguration;
