@@ -31,4 +31,8 @@ supabase/.temp/
 *.backup
 supabase_schema_check.sql
 .env.*
-!.env.example
+!.env.examplenode_modules/
+dist/
+.vite/
+coverage/
+*.backup_*

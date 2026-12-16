@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -21,6 +21,7 @@ import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
 import InternshipBrowsing from "./InternshipBrowsing";
+import InternshipManagement from "./features/internships/InternshipManagement";
 
 import "./App.css";
 
@@ -376,6 +377,14 @@ const isInternshipPreview =
 if (isInternshipPreview) {
   return <InternshipBrowsing />;
 }
+  // SCP-15 ADMIN PREVIEW (development only)
+  const isAdminPreview =
+    import.meta.env.DEV &&
+    window.location.hash === "#admin-preview";
+
+  if (isAdminPreview) {
+    return <InternshipManagement />;
+  }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
   }
@@ -601,7 +610,7 @@ if (isInternshipPreview) {
               </div>
 
               <p className="register-prompt">
-                Don’t have an account?
+                DonΓÇÖt have an account?
 
                 <a
                   href="#register"
@@ -848,8 +857,8 @@ if (isInternshipPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          © 2026 Smart CareerPath.{" "}
-          <strong>Learn • Improve • Grow</strong>
+          ┬⌐ 2026 Smart CareerPath.{" "}
+          <strong>Learn ΓÇó Improve ΓÇó Grow</strong>
         </footer>
       </section>
     </main>
@@ -857,3 +866,4 @@ if (isInternshipPreview) {
 }
 
 export default App;
+
