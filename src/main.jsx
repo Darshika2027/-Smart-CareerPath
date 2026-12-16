@@ -1,10 +1,16 @@
-﻿import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App";
-import "./App.css";
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+import CareerGoalPreview from './CareerGoalPreview.jsx'
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const Page =
+  window.location.pathname === "/career-goal"
+    ? CareerGoalPreview
+    : App;
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <Page />
+  </StrictMode>,
+)
