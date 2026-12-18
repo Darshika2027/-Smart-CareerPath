@@ -1,11 +1,10 @@
-import 'dotenv/config';
-import { test, expect } from "@playwright/test";
+﻿import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 const url = (process.env.VITE_SUPABASE_URL || "").replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
-const anonKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
-const email = process.env.SCP15_TEST_ADMIN_EMAIL || process.env.SCP15_ADMIN_EMAIL;
-const password = process.env.SCP15_TEST_ADMIN_PASSWORD || process.env.SCP15_ADMIN_PASSWORD;
+const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+const email = process.env.SCP15_ADMIN_EMAIL;
+const password = process.env.SCP15_ADMIN_PASSWORD;
 
 let adminClient;
 

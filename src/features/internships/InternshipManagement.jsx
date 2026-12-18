@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, Archive, ArrowDown, ArrowUp, BarChart3, Bell, BriefcaseBusiness,
+  Activity, Archive, BarChart3, Bell, BriefcaseBusiness,
   CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft,
   ChevronsRight, CircleAlert, ClipboardList, Edit3, Eye, FileText, Filter,
   GraduationCap, LayoutDashboard, LogOut, Menu, Plus, RefreshCw, Search,
-  Settings, ShieldCheck, SlidersHorizontal, Target, Users, X,
+  Settings, ShieldCheck, Target, Users, X,
 } from 'lucide-react';
 import InternshipForm from './InternshipForm';
 import { loadAll, saveInternship, setStatus } from './internshipService';
 import './internships.css';
 
 const PAGE_SIZE = 6;
+const CURRENT_YEAR = new Date().getFullYear();
 const STATUS_OPTIONS = ['All Status', 'Published', 'Draft', 'Archived'];
 const TYPE_OPTIONS = ['All Listing Types', 'Real', 'Demo', 'Historical'];
 
@@ -71,7 +72,7 @@ export default function InternshipManagement({ onLogout }) {
     }
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { Promise.resolve().then(() => refresh()); }, [refresh]);
 
   const stats = useMemo(() => ({
     total: records.length,
@@ -88,7 +89,7 @@ export default function InternshipManagement({ onLogout }) {
         .filter(Boolean).join(' ').toLowerCase().includes(term);
       const matchesStatus = statusFilter === 'All Status' || item.listing_status === statusFilter;
       const matchesType = typeFilter === 'All Listing Types' || item.listing_type === typeFilter;
-      const matchesCareer = careerFilter === 'All Career Categories' || item.career_path_id === careerFilter;
+      const matchesCareer = careerFilter === 'All Career Categories' || String(item.career_path_id) === String(careerFilter);
       return matchesSearch && matchesStatus && matchesType && matchesCareer;
     });
   }, [records, search, statusFilter, typeFilter, careerFilter]);
@@ -97,7 +98,7 @@ export default function InternshipManagement({ onLogout }) {
   const currentPage = Math.min(page, totalPages);
   const pageRecords = filteredRecords.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [search, statusFilter, typeFilter, careerFilter]);
+
 
   const resetFilters = () => {
     setSearch(''); setStatusFilter('All Status'); setTypeFilter('All Listing Types');
@@ -114,14 +115,13 @@ export default function InternshipManagement({ onLogout }) {
       setFormOpen(false); setEditingRecord(null);
       setNotice(editingRecord ? 'Internship updated successfully.' : 'Internship created successfully.');
       await refresh(false);
-    } catch (error) {
-      throw error;
-    } finally { setSaving(false); }
+    }
+finally { setSaving(false); }
   };
 
   const handleStatusChange = async (record, nextStatus) => {
-    if (nextStatus === 'Archived' && !window.confirm(`Archive “${record.title}”? The record and its skill associations will be retained, but it will be hidden from student listings.`)) return;
-    if (nextStatus === 'Published' && !window.confirm(`Publish “${record.title}”? It will become available to permitted student-facing pages.`)) return;
+    if (nextStatus === 'Archived' && !window.confirm(`Archive Ã¢â‚¬Å“${record.title}Ã¢â‚¬Â? The record and its skill associations will be retained, but it will be hidden from student listings.`)) return;
+    if (nextStatus === 'Published' && !window.confirm(`Publish Ã¢â‚¬Å“${record.title}Ã¢â‚¬Â? It will become available to permitted student-facing pages.`)) return;
     setBusyRecordId(record.id); setNotice(''); setPageError('');
     try {
       await setStatus(record.id, nextStatus);
@@ -141,7 +141,7 @@ export default function InternshipManagement({ onLogout }) {
       <aside className={`scp-sidebar ${mobileNavOpen ? 'open' : ''}`}>
         <div className="scp-brand">
           <div className="scp-brand-mark"><GraduationCap size={38} strokeWidth={2.2} /></div>
-          <div><strong>Smart<br />CareerPath</strong><small>Learn&nbsp; • &nbsp;Improve&nbsp; • &nbsp;Grow</small></div>
+          <div><strong>Smart<br />CareerPath</strong><small>Learn&nbsp; Ã¢â‚¬Â¢ &nbsp;Improve&nbsp; Ã¢â‚¬Â¢ &nbsp;Grow</small></div>
         </div>
         <div className="scp-sidebar-label">ADMIN WORKSPACE</div>
         <nav className="scp-side-nav" aria-label="Administrator navigation">
@@ -163,7 +163,7 @@ export default function InternshipManagement({ onLogout }) {
       <main className="scp-main">
         <header className="scp-topbar">
           <button type="button" className="scp-mobile-menu" onClick={() => setMobileNavOpen((v) => !v)} aria-label="Toggle navigation"><Menu size={22} /></button>
-          <div className="scp-global-search"><Search size={19} /><input aria-label="Search internships" placeholder="Search internships, organizations, or skills..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+          <div className="scp-global-search"><Search size={19} /><input aria-label="Search internships" placeholder="Search internships, organizations, or skills..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
           <button type="button" className="scp-notification" aria-label="Notifications"><Bell size={22} /><i /></button>
           <div className="scp-user-profile"><div className="scp-avatar">A</div><span><b>Administrator</b><small>Smart CareerPath</small></span><ChevronDown size={17} /></div>
         </header>
@@ -180,10 +180,10 @@ export default function InternshipManagement({ onLogout }) {
         {notice && <div className="scp-alert scp-alert-success scp-page-alert"><CheckCircle2 size={18} />{notice}<button type="button" onClick={() => setNotice('')} aria-label="Dismiss"><X size={16} /></button></div>}
 
         <section className="scp-stats-grid" aria-label="Internship statistics">
-          <StatCard icon={BriefcaseBusiness} label="Total Internships" value={loading ? '—' : stats.total} tone="blue" note="All managed records" />
-          <StatCard icon={CheckCircle2} label="Published" value={loading ? '—' : stats.published} tone="green" note="Visible to students" />
-          <StatCard icon={FileText} label="Draft" value={loading ? '—' : stats.draft} tone="purple" note="Not yet published" />
-          <StatCard icon={Archive} label="Archived" value={loading ? '—' : stats.archived} tone="orange" note="Retained records" />
+          <StatCard icon={BriefcaseBusiness} label="Total Internships" value={loading ? 'Ã¢â‚¬â€' : stats.total} tone="blue" note="All managed records" />
+          <StatCard icon={CheckCircle2} label="Published" value={loading ? 'Ã¢â‚¬â€' : stats.published} tone="green" note="Visible to students" />
+          <StatCard icon={FileText} label="Draft" value={loading ? 'Ã¢â‚¬â€' : stats.draft} tone="purple" note="Not yet published" />
+          <StatCard icon={Archive} label="Archived" value={loading ? 'Ã¢â‚¬â€' : stats.archived} tone="orange" note="Retained records" />
         </section>
 
         <section className="scp-records-panel">
@@ -197,10 +197,10 @@ export default function InternshipManagement({ onLogout }) {
 
           {activeTab === 'records' ? <>
             <div className="scp-filter-bar">
-              <label className="scp-table-search"><Search size={18} /><input placeholder="Search by title, organization, or keyword..." value={search} onChange={(e) => setSearch(e.target.value)} /></label>
-              <label className="scp-select-wrap"><span className="sr-only">Filter by status</span><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>{STATUS_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></label>
-              <label className="scp-select-wrap"><span className="sr-only">Filter by listing type</span><select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>{TYPE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></label>
-              <label className="scp-select-wrap scp-career-select"><span className="sr-only">Filter by career category</span><select value={careerFilter} onChange={(e) => setCareerFilter(e.target.value)}><option value="All Career Categories">All Career Categories</option>{careerPaths.map((career) => <option key={career.id} value={career.id}>{career.name}</option>)}</select><ChevronDown size={16} /></label>
+              <label className="scp-table-search"><Search size={18} /><input placeholder="Search by title, organization, or keyword..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></label>
+              <label className="scp-select-wrap"><span className="sr-only">Filter by status</span><select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>{STATUS_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></label>
+              <label className="scp-select-wrap"><span className="sr-only">Filter by listing type</span><select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}>{TYPE_OPTIONS.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></label>
+              <label className="scp-select-wrap scp-career-select"><span className="sr-only">Filter by career category</span><select value={careerFilter} onChange={(e) => { setCareerFilter(e.target.value); setPage(1); }}><option value="All Career Categories">All Career Categories</option>{careerPaths.map((career) => <option key={career.id} value={career.id}>{career.name}</option>)}</select><ChevronDown size={16} /></label>
               <button type="button" className="scp-reset-button" onClick={resetFilters}><RefreshCw size={16} />Reset</button>
             </div>
 
@@ -213,7 +213,7 @@ export default function InternshipManagement({ onLogout }) {
                     : pageRecords.map((record, index) => <tr key={record.id}>
                       <td className="scp-number-col">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                       <td><div className="scp-title-cell"><b>{record.title}</b>{record.listing_type === 'Demo' && <span className="scp-mini-tag demo">Demo</span>}{record.listing_type === 'Historical' && <span className="scp-mini-tag historical">Historical</span>}</div></td>
-                      <td><span className="scp-company">{record.company_name || '—'}</span></td>
+                      <td><span className="scp-company">{record.company_name || 'Ã¢â‚¬â€'}</span></td>
                       <td><span className="scp-career-pill">{record.career?.name || 'Unavailable'}</span></td>
                       <td><div className="scp-skill-chips">{(record.requiredSkills || []).slice(0, 3).map((skill) => <span key={skill.id}>{skill.name}</span>)}{(record.requiredSkills || []).length > 3 && <span>+{record.requiredSkills.length - 3}</span>}{!record.requiredSkills?.length && <small>None selected</small>}</div></td>
                       <td><TypeBadge value={record.listing_type} /></td>
@@ -236,7 +236,7 @@ export default function InternshipManagement({ onLogout }) {
             </div>
 
             <div className="scp-table-footer">
-              <span>Showing <b>{filteredRecords.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(currentPage * PAGE_SIZE, filteredRecords.length)}</b> of <b>{filteredRecords.length}</b> internships</span>
+              <span>Showing <b>{filteredRecords.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}Ã¢â‚¬â€œ{Math.min(currentPage * PAGE_SIZE, filteredRecords.length)}</b> of <b>{filteredRecords.length}</b> internships</span>
               <div className="scp-pagination">
                 <button type="button" aria-label="First page" disabled={currentPage === 1} onClick={() => setPage(1)}><ChevronsLeft size={17} /></button>
                 <button type="button" aria-label="Previous page" disabled={currentPage === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}><ChevronLeft size={17} /></button>
@@ -257,20 +257,20 @@ export default function InternshipManagement({ onLogout }) {
 
   <div className="scp-analytics-summary">
     <article className="scp-analytics-summary-card total">
-      <span className="scp-summary-icon">▦</span>
-      <div><small>Total Internships</small><strong>{loading ? '—' : stats.total}</strong><span>All internship records</span></div>
+      <span className="scp-summary-icon">Ã¢â€“Â¦</span>
+      <div><small>Total Internships</small><strong>{loading ? 'Ã¢â‚¬â€' : stats.total}</strong><span>All internship records</span></div>
     </article>
     <article className="scp-analytics-summary-card published">
-      <span className="scp-summary-icon">✓</span>
-      <div><small>Published</small><strong>{loading ? '—' : stats.published}</strong><span>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}% of total records</span></div>
+      <span className="scp-summary-icon">Ã¢Å“â€œ</span>
+      <div><small>Published</small><strong>{loading ? 'Ã¢â‚¬â€' : stats.published}</strong><span>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}% of total records</span></div>
     </article>
     <article className="scp-analytics-summary-card draft">
-      <span className="scp-summary-icon">◷</span>
-      <div><small>Draft</small><strong>{loading ? '—' : stats.draft}</strong><span>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}% of total records</span></div>
+      <span className="scp-summary-icon">Ã¢â€”Â·</span>
+      <div><small>Draft</small><strong>{loading ? 'Ã¢â‚¬â€' : stats.draft}</strong><span>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}% of total records</span></div>
     </article>
     <article className="scp-analytics-summary-card archived">
-      <span className="scp-summary-icon">▤</span>
-      <div><small>Archived</small><strong>{loading ? '—' : stats.archived}</strong><span>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}% of total records</span></div>
+      <span className="scp-summary-icon">Ã¢â€“Â¤</span>
+      <div><small>Archived</small><strong>{loading ? 'Ã¢â‚¬â€' : stats.archived}</strong><span>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}% of total records</span></div>
     </article>
   </div>
 
@@ -278,7 +278,7 @@ export default function InternshipManagement({ onLogout }) {
     <article className="scp-chart-card scp-bar-card">
       <div className="scp-chart-card-heading">
         <div><span className="scp-chart-eyebrow">CATEGORY BREAKDOWN</span><h3>Internships by Career Path</h3><p>Number of opportunities in each career category</p></div>
-        <span className="scp-chart-heading-icon">▥</span>
+        <span className="scp-chart-heading-icon">Ã¢â€“Â¥</span>
       </div>
       <div className="scp-modern-bar-chart">
   {careerPaths.length ? (
@@ -326,7 +326,7 @@ export default function InternshipManagement({ onLogout }) {
     <article className="scp-chart-card scp-donut-card">
       <div className="scp-chart-card-heading">
         <div><span className="scp-chart-eyebrow">STATUS DISTRIBUTION</span><h3>Internship Status</h3><p>Current publication breakdown</p></div>
-        <span className="scp-chart-heading-icon">◉</span>
+        <span className="scp-chart-heading-icon">Ã¢â€”â€°</span>
       </div>
       <div className="scp-modern-donut-area">
   <div
@@ -340,7 +340,7 @@ export default function InternshipManagement({ onLogout }) {
     }}
   >
     <div className="scp-modern-donut-center">
-      <strong>{loading ? '—' : stats.total}</strong>
+      <strong>{loading ? 'Ã¢â‚¬â€' : stats.total}</strong>
       <span>Total Records</span>
     </div>
   </div>
@@ -370,10 +370,10 @@ export default function InternshipManagement({ onLogout }) {
     <span><b>Data integrity reminder</b><small>Only Published opportunities are intended for student-facing browsing. Draft and Archived records remain available in this administrator view.</small></span>
   </div>
 </div>}        </section>
-        <footer className="scp-page-footer">© {new Date().getFullYear()} Smart CareerPath <span>Administrator Internship Management</span></footer>
+        <footer className="scp-page-footer">Ã‚Â© {CURRENT_YEAR} Smart CareerPath <span>Administrator Internship Management</span></footer>
       </main>
 
-      <InternshipForm open={formOpen} onClose={() => { if (!saving) setFormOpen(false); }} onSave={handleSave} internship={editingRecord} careerPaths={careerPaths} skills={skills} saving={saving} />
+      {formOpen && <InternshipForm open={true} onClose={() => { if (!saving) setFormOpen(false); }} onSave={handleSave} internship={editingRecord} careerPaths={careerPaths} skills={skills} saving={saving} />}
 
       {viewRecord && <div className="scp-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setViewRecord(null); }}>
         <section className="scp-modal scp-detail-modal" role="dialog" aria-modal="true" aria-labelledby="scp-detail-title">

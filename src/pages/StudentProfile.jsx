@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import TechnicalSkills from "./TechnicalSkills";
 import "../styles/StudentProfile.css";
-
+import InternshipBrowsing from "../InternshipBrowsing";
 // ========================================
 // SIDEBAR SVG ICON COMPONENT
 // ========================================
@@ -656,10 +656,12 @@ function StudentProfile({ onLogout }) {
         {/* PROFILE CONTENT */}
 
         <div className="profile-container">
-          {activeNav === "Technical Skills" ? (
-            <TechnicalSkills />
-          ) : (
-            <>
+  {activeNav === "Technical Skills" ? (
+    <TechnicalSkills />
+  ) : activeNav === "Internships" ? (
+    <InternshipBrowsing />
+  ) : (
+    <>
 
           {/* PAGE HEADING WITH ICON */}
 
