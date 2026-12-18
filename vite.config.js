@@ -3,16 +3,15 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-
   css: {
     postcss: {
       plugins: []
     }
   },
-
   server: {
     host: "127.0.0.1",
     port: 5173,
-    strictPort: true
+    strictPort: true,
+    allowedHosts: ["shop-positive-thumb-recognize.trycloudflare.com"]
   }
 });

@@ -160,6 +160,7 @@ function Registration({ onBackToLogin }) {
         email,
         password: form.password,
         options: {
+          emailRedirectTo: "https://constitute-entertainment-characterized-beach.trycloudflare.com/",
           data: {
             display_name: fullName,
           },
@@ -243,7 +244,7 @@ function Registration({ onBackToLogin }) {
         </div>
 
         <div className="brand-tagline">
-          Learn <span>•</span> Improve <span>•</span> Grow
+          Learn <span>â€¢</span> Improve <span>â€¢</span> Grow
         </div>
 
         <div className="welcome-content">
@@ -522,8 +523,8 @@ function Registration({ onBackToLogin }) {
           </p>
 
           <p className="form-bottom">
-            © 2026 Smart CareerPath.{" "}
-            <strong>Learn • Improve • Grow</strong>
+            Â© 2026 Smart CareerPath.{" "}
+            <strong>Learn â€¢ Improve â€¢ Grow</strong>
           </p>
         </div>
       </section>
