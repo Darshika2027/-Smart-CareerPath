@@ -20,7 +20,8 @@ import {
 import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
-import InternshipBrowsing from "./InternshipBrowsing";
+const InternshipBrowsing = React.lazy(() => import("./InternshipBrowsing"));
+const AdminInternshipsPage = React.lazy(() => import("./features/internships/AdminInternshipsPage"));
 
 import "./App.css";
 
@@ -86,16 +87,14 @@ function App() {
 
     // CHECK AUTHENTICATED USER ROLE
   useEffect(() => {
-    if (!authReady) return;
-
-    if (!session) return;
+    if (!authReady || !session) return;
 
     // Do not redirect while resetting the password
     if (currentScreen === "reset") return;
 
     let isActive = true;
 
-    async function verifyStudentRole() {
+    async function verifyUserRole() {
       try {
         const { data, error } = await supabase
           .from("profiles")
@@ -105,42 +104,46 @@ function App() {
 
         if (!isActive) return;
 
-        // Handle network or database errors
         if (error) {
+          console.error("Role verification failed:", error);
           await supabase.auth.signOut();
 
           if (isActive) {
             setCurrentScreen("login");
             setMessageType("error");
-            setMessage(
-              "Unable to verify your account role. Please try again."
-            );
+            setMessage("Unable to verify your account role. Please try again.");
           }
-
           return;
         }
 
-        // Deny access if the user has no valid Student role
-        if (!data || data.role?.toLowerCase() !== "student") {
-          await supabase.auth.signOut();
+        const role = String(data?.role || "").trim().toLowerCase();
 
+        if (role === "admin" || role === "administrator") {
           if (isActive) {
-            setCurrentScreen("login");
-            setMessageType("error");
-            setMessage(
-              "Your account does not have student access."
-            );
+            setCurrentScreen("admin");
+            setMessage("");
           }
-
           return;
         }
 
-        // Allow verified Students to access the Student interface
+        if (role === "student") {
+          if (isActive) {
+            setCurrentScreen("profile");
+            setMessage("");
+          }
+          return;
+        }
+
+        await supabase.auth.signOut();
+
         if (isActive) {
-          setCurrentScreen("profile");
-          setMessage("");
+          setCurrentScreen("login");
+          setMessageType("error");
+          setMessage("Your account does not have access.");
         }
       } catch (error) {
+        console.error("Role verification error:", error);
+
         if (!isActive) return;
 
         await supabase.auth.signOut();
@@ -148,22 +151,17 @@ function App() {
         if (isActive) {
           setCurrentScreen("login");
           setMessageType("error");
-          setMessage(
-            "Unable to verify your account role. Please try again."
-          );
+          setMessage("Unable to verify your account role. Please try again.");
         }
-
-        console.error("Role verification error:", error);
       }
     }
 
-    verifyStudentRole();
+    verifyUserRole();
 
     return () => {
       isActive = false;
     };
   }, [session, authReady, currentScreen]);
-
   // LOGOUT
   async function handleLogout() {
     setLoading(true);
@@ -368,14 +366,25 @@ function App() {
     setCurrentScreen("register");
   }
 // Temporary Internship UI Preview (development only)
+const isAdminInternshipPreview =
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get("preview") ===
+    "admin-internships";
+
+if (isAdminInternshipPreview) {
+  return <React.Suspense fallback={<div className="scp-loading">Loading administrator page...</div>}><AdminInternshipsPage /></React.Suspense>;
+}
 const isInternshipPreview =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).get("preview") ===
     "internships";
 
 if (isInternshipPreview) {
-  return <InternshipBrowsing />;
+  return <React.Suspense fallback={<div className="scp-loading">Loading internships...</div>}><InternshipBrowsing /></React.Suspense>;
 }
+  if (currentScreen === "admin") {
+    return <React.Suspense fallback={<div className="scp-loading">Loading administrator page...</div>}><AdminInternshipsPage onLogout={handleLogout} /></React.Suspense>;
+  }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
   }
@@ -601,7 +610,7 @@ if (isInternshipPreview) {
               </div>
 
               <p className="register-prompt">
-                Don’t have an account?
+                Donâ€™t have an account?
 
                 <a
                   href="#register"
@@ -848,8 +857,8 @@ if (isInternshipPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          © 2026 Smart CareerPath.{" "}
-          <strong>Learn • Improve • Grow</strong>
+          Â© 2026 Smart CareerPath.{" "}
+          <strong>Learn â€¢ Improve â€¢ Grow</strong>
         </footer>
       </section>
     </main>
