@@ -4,7 +4,6 @@ const TABLES = {
   internships: 'internships',
   careers: 'career_paths',
   skills: 'skills',
-  internshipSkills: 'internship_skills',
 };
 
 // Development-only preview data. This branch is never enabled in production.
@@ -40,7 +39,7 @@ function isAdminPreview() {
   return import.meta.env.DEV && typeof window !== 'undefined' && window.location.hash === '#admin-preview';
 }
 
-/** Verify the current Supabase user is an Administrator before management reads/writes. */
+/** Client-side navigation guard only. Database authorization is enforced by PostgreSQL. */
 export async function requireAdministrator() {
   const { data: authData, error: authError } = await supabase.auth.getUser();
   if (authError) throw authError;
@@ -68,28 +67,17 @@ export async function loadAll() {
       skills: PREVIEW_SKILLS.map((skill) => ({ ...skill })),
     };
   }
-  await requireAdministrator();
 
+  await requireAdministrator();
   const [internshipResult, careerResult, skillResult] = await Promise.all([
-    supabase
-      .from(TABLES.internships)
-      .select(`
-        id, title, company_name, career_path_id, description,
-        eligibility_notes, source_url, checked_at, listing_type,
-        listing_status,
-        career_paths ( id, name ),
-        internship_skills ( skill_id, skills ( id, name, category ) )
-      `),
-    supabase
-      .from(TABLES.careers)
-      .select('id, name, is_active')
-      .eq('is_active', true)
-      .order('name'),
-    supabase
-      .from(TABLES.skills)
-      .select('id, name, category, is_active')
-      .eq('is_active', true)
-      .order('name'),
+    supabase.from(TABLES.internships).select(`
+      id, title, company_name, career_path_id, description,
+      eligibility_notes, source_url, checked_at, listing_type, listing_status,
+      career_paths ( id, name ),
+      internship_skills ( skill_id, skills ( id, name, category ) )
+    `),
+    supabase.from(TABLES.careers).select('id, name, is_active').eq('is_active', true).order('name'),
+    supabase.from(TABLES.skills).select('id, name, category, is_active').eq('is_active', true).order('name'),
   ]);
 
   if (internshipResult.error) throw internshipResult.error;
@@ -99,9 +87,7 @@ export async function loadAll() {
   const internships = (internshipResult.data || []).map((item) => ({
     ...item,
     career: item.career_paths || null,
-    requiredSkills: (item.internship_skills || [])
-      .map((relation) => relation.skills)
-      .filter(Boolean),
+    requiredSkills: (item.internship_skills || []).map((relation) => relation.skills).filter(Boolean),
     requiredSkillIds: (item.internship_skills || []).map((relation) => relation.skill_id),
   }));
 
@@ -115,12 +101,8 @@ export async function loadAll() {
 function validateInternship(values) {
   if (!values.title?.trim()) throw new Error('Internship title is required.');
   if (!values.career_path_id) throw new Error('Please select a career category.');
-  if (!['Demo', 'Real', 'Historical'].includes(values.listing_type)) {
-    throw new Error('Select a valid listing type.');
-  }
-  if (!['Draft', 'Published', 'Archived'].includes(values.listing_status)) {
-    throw new Error('Select a valid publication status.');
-  }
+  if (!['Demo', 'Real', 'Historical'].includes(values.listing_type)) throw new Error('Select a valid listing type.');
+  if (!['Draft', 'Published', 'Archived'].includes(values.listing_status)) throw new Error('Select a valid publication status.');
   if (values.listing_status === 'Published' && (!values.skillIds || values.skillIds.length === 0)) {
     throw new Error('Add at least one required technical skill before publishing.');
   }
@@ -133,10 +115,19 @@ function validateInternship(values) {
   }
 }
 
-/** Save the internship and synchronize its many-to-many required-skill links. */
+function normalizeSkillIds(skillIds = []) {
+  const ids = [...new Set(skillIds.map((value) => Number(value)))];
+  if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+    throw new Error('One or more selected skill IDs are invalid. Refresh the skill list and try again.');
+  }
+  return ids;
+}
+
+/** Uses one SECURITY DEFINER PostgreSQL RPC so internship + skill links commit atomically. */
 export async function saveInternship(values, existingId = null) {
+  validateInternship(values);
+
   if (isAdminPreview()) {
-    validateInternship(values);
     const career = PREVIEW_CAREERS.find((item) => item.id === values.career_path_id) || null;
     const selectedSkills = PREVIEW_SKILLS.filter((item) => (values.skillIds || []).includes(item.id));
     const record = {
@@ -151,10 +142,10 @@ export async function saveInternship(values, existingId = null) {
     if (index >= 0) previewInternships[index] = record; else previewInternships.unshift(record);
     return record;
   }
-  await requireAdministrator();
-  validateInternship(values);
 
-  const record = {
+  await requireAdministrator();
+  const skillIds = normalizeSkillIds(values.skillIds || []);
+  const payload = {
     title: values.title.trim(),
     company_name: values.company_name?.trim() || null,
     career_path_id: values.career_path_id,
@@ -165,88 +156,36 @@ export async function saveInternship(values, existingId = null) {
     listing_type: values.listing_type,
     listing_status: values.listing_status,
   };
+  if (existingId) payload.id = existingId;
 
-  let saved;
-  if (existingId) {
-    const { data, error } = await supabase
-      .from(TABLES.internships)
-      .update(record)
-      .eq('id', existingId)
-      .select('id')
-      .single();
-    if (error) throw error;
-    saved = data;
-  } else {
-    const { data, error } = await supabase
-      .from(TABLES.internships)
-      .insert(record)
-      .select('id')
-      .single();
-    if (error) throw error;
-    saved = data;
-  }
-
-  const internshipId = saved.id;
-  const skillIds = [...new Set(values.skillIds || [])];
-
-  // Upsert selected associations first, then remove associations no longer selected.
-  if (skillIds.length) {
-    const rows = skillIds.map((skillId) => ({ internship_id: internshipId, skill_id: skillId }));
-    const { error: linkError } = await supabase
-      .from(TABLES.internshipSkills)
-      .upsert(rows, { onConflict: 'internship_id,skill_id', ignoreDuplicates: true });
-    if (linkError) throw linkError;
-  }
-
-  let deleteQuery = supabase
-    .from(TABLES.internshipSkills)
-    .delete()
-    .eq('internship_id', internshipId);
-  if (skillIds.length) deleteQuery = deleteQuery.not('skill_id', 'in', `(${skillIds.join(',')})`);
-  const { error: cleanupError } = await deleteQuery;
-  if (cleanupError) throw cleanupError;
-
-  return saved;
+  const { data, error } = await supabase.rpc('scp15_save_internship', {
+    p_internship: payload,
+    p_skill_ids: skillIds,
+  });
+  if (error) throw error;
+  if (!data) throw new Error('The database did not return the saved internship ID.');
+  return { id: data };
 }
 
 export async function setStatus(internshipId, listingStatus) {
+  if (!['Draft', 'Published', 'Archived'].includes(listingStatus)) throw new Error('Invalid publication status.');
+
   if (isAdminPreview()) {
-    if (!['Draft', 'Published', 'Archived'].includes(listingStatus)) throw new Error('Invalid publication status.');
     const record = previewInternships.find((item) => item.id === internshipId);
     if (!record) throw new Error('Internship record not found.');
     if (listingStatus === 'Published' && !record.requiredSkills.length) throw new Error('This internship needs at least one required technical skill before publishing.');
+    if (listingStatus === 'Published' && record.listing_type === 'Real' && (!record.source_url || !record.checked_at)) {
+      throw new Error('A source URL and source check date are required before publishing a Real opportunity.');
+    }
     record.listing_status = listingStatus;
     return { id: record.id, listing_status: listingStatus };
   }
+
   await requireAdministrator();
-  if (!['Draft', 'Published', 'Archived'].includes(listingStatus)) {
-    throw new Error('Invalid publication status.');
-  }
-
-  const { data: current, error: readError } = await supabase
-    .from(TABLES.internships)
-    .select('id, listing_type, source_url, checked_at, internship_skills(skill_id)')
-    .eq('id', internshipId)
-    .single();
-  if (readError) throw readError;
-
-  if (listingStatus === 'Published') {
-    if (!current.internship_skills?.length) {
-      throw new Error('This internship needs at least one required technical skill before publishing.');
-    }
-    if (current.listing_type === 'Real') {
-      if (!current.source_url) throw new Error('A source URL is required before publishing a Real opportunity.');
-      if (!current.checked_at) throw new Error('A source check date is required before publishing a Real opportunity.');
-    }
-  }
-
-  const { data, error } = await supabase
-    .from(TABLES.internships)
-    .update({ listing_status: listingStatus })
-    .eq('id', internshipId)
-    .select('id, listing_status')
-    .single();
+  const { data, error } = await supabase.rpc('scp15_set_internship_status', {
+    p_internship_id: internshipId,
+    p_listing_status: listingStatus,
+  });
   if (error) throw error;
-  return data;
+  return { id: data || internshipId, listing_status: listingStatus };
 }
-
