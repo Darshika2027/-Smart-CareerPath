@@ -1,12 +1,13 @@
+import 'dotenv/config';
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
 test.describe.configure({ mode: 'serial' });
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const anonKey = process.env.SUPABASE_ANON_KEY;
-const adminEmail = process.env.SCP15_TEST_ADMIN_EMAIL;
-const adminPassword = process.env.SCP15_TEST_ADMIN_PASSWORD;
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+const anonKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+const adminEmail = process.env.SCP15_TEST_ADMIN_EMAIL || process.env.SCP15_ADMIN_EMAIL;
+const adminPassword = process.env.SCP15_TEST_ADMIN_PASSWORD || process.env.SCP15_ADMIN_PASSWORD;
 
 let adminClient;
 let anonymousClient;
@@ -264,3 +265,5 @@ test('SCP15-BE-11 - Reject invalid publication status', async () => {
   // Database should reject an unsupported status.
   expect(error).toBeTruthy();
 });
+
+

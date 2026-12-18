@@ -8,6 +8,7 @@ const EMPTY_FORM = {
   description: '',
   eligibility_notes: '',
   source_url: '',
+  verification_details: '',
   checked_at: '',
   listing_type: 'Demo',
   listing_status: 'Draft',
@@ -31,6 +32,7 @@ export default function InternshipForm({ open, onClose, onSave, internship, care
       description: internship.description || '',
       eligibility_notes: internship.eligibility_notes || '',
       source_url: internship.source_url || '',
+      verification_details: internship.verification_details || '',
       checked_at: internship.checked_at ? internship.checked_at.slice(0, 10) : '',
       listing_type: internship.listing_type || 'Demo',
       listing_status: internship.listing_status || 'Draft',
@@ -69,6 +71,7 @@ export default function InternshipForm({ open, onClose, onSave, internship, care
         const url = new URL(form.source_url);
         if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
       } catch { return setError('Enter a valid HTTP or HTTPS source URL.'); }
+      if (!form.verification_details.trim()) return setError('Enter the source verification details for this Real opportunity.');
       if (!form.checked_at) return setError('Select the date the source was checked.');
     }
     try {
@@ -133,6 +136,10 @@ export default function InternshipForm({ open, onClose, onSave, internship, care
             <label className="scp-field scp-field-full">
               <span>Source URL {form.listing_type === 'Real' && form.listing_status === 'Published' && <b>*</b>}</span>
               <input type="url" value={form.source_url} onChange={(e) => update('source_url', e.target.value)} placeholder="https://organization.example/careers" />
+            </label>
+            <label className="scp-field scp-field-full">
+              <span>Verification Details {form.listing_type === 'Real' && form.listing_status === 'Published' && <b>*</b>}</span>
+              <textarea rows={3} value={form.verification_details} onChange={(e) => update('verification_details', e.target.value)} placeholder="Describe how the source was verified (e.g. official careers page checked)." maxLength={2000} />
             </label>
             <label className="scp-field">
               <span>Source Checked Date {form.listing_type === 'Real' && form.listing_status === 'Published' && <b>*</b>}</span>

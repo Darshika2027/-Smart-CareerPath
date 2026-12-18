@@ -36,3 +36,5 @@ dist/
 .vite/
 coverage/
 *.backup_*
+# SCP-15 environment secrets
+!.env.example

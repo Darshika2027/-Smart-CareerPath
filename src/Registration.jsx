@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import "./Registration.css";
 
@@ -160,7 +160,7 @@ function Registration({ onBackToLogin }) {
         email,
         password: form.password,
         options: {
-          emailRedirectTo: "https://constitute-entertainment-characterized-beach.trycloudflare.com/",
+          emailRedirectTo: `${window.location.origin}/`,
           data: {
             display_name: fullName,
           },
@@ -244,7 +244,7 @@ function Registration({ onBackToLogin }) {
         </div>
 
         <div className="brand-tagline">
-          Learn <span>â€¢</span> Improve <span>â€¢</span> Grow
+          Learn <span>Ã¢â‚¬Â¢</span> Improve <span>Ã¢â‚¬Â¢</span> Grow
         </div>
 
         <div className="welcome-content">
@@ -523,8 +523,8 @@ function Registration({ onBackToLogin }) {
           </p>
 
           <p className="form-bottom">
-            Â© 2026 Smart CareerPath.{" "}
-            <strong>Learn â€¢ Improve â€¢ Grow</strong>
+            Ã‚Â© 2026 Smart CareerPath.{" "}
+            <strong>Learn Ã¢â‚¬Â¢ Improve Ã¢â‚¬Â¢ Grow</strong>
           </p>
         </div>
       </section>
@@ -533,3 +533,4 @@ function Registration({ onBackToLogin }) {
 }
 
 export default Registration;
+

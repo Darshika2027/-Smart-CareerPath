@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useState } from "react";
 import InternshipManagement from "./features/internships/InternshipManagement";
+import AdminInternshipsPage from "./features/internships/AdminInternshipsPage";
 import Registration from "./Registration";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
     };
   }, []);
 
+  // Registration route
   if (currentRoute === "#register") {
     return (
       <Registration
@@ -29,5 +31,11 @@ export default function App() {
     );
   }
 
+  // SCP-15 administrator preview route
+  if (currentRoute === "#admin-preview") {
+    return <AdminInternshipsPage />;
+  }
+
+  // Preserve existing default page
   return <InternshipManagement />;
 }

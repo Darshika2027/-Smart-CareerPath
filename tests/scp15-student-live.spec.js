@@ -1,4 +1,5 @@
-﻿import { test, expect } from "@playwright/test";
+import 'dotenv/config';
+import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 test.setTimeout(60000);
@@ -6,7 +7,7 @@ test.setTimeout(60000);
 test("SCP-15 REAL STUDENT LIVE AUTH PROFILE AND RLS TEST", async () => {
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
-  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
   const email = process.env.SCP15_STUDENT_EMAIL;
   const password = process.env.SCP15_STUDENT_PASSWORD;
 
