@@ -3,6 +3,10 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __SERVER_FORWARD_CONSOLE__: 'false',
+    __BUNDLED_DEV__: 'false',
+  },
 
   server: {
     host: '0.0.0.0',
@@ -26,3 +30,4 @@ export default defineConfig({
     entries: ['index.html']
   }
 })
+
