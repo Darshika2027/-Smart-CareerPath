@@ -1,8 +1,8 @@
-import { test, expect } from "@playwright/test";
+﻿import { test, expect } from "@playwright/test";
 
 test("SCP-15 development preview renders demo records", async ({ page }) => {
 
-  await page.goto("/#admin-preview");
+  await page.goto("/?preview=admin-internships");
 
   await expect(page.locator(".scp-admin-shell")).toBeVisible();
 
@@ -19,3 +19,4 @@ test("SCP-15 development preview renders demo records", async ({ page }) => {
     fullPage: true
   });
 });
+
