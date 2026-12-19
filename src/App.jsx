@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -24,7 +24,6 @@ const InternshipBrowsing = React.lazy(() => import("./InternshipBrowsing"));
 const AdminInternshipsPage = React.lazy(() => import("./features/internships/AdminInternshipsPage"));
 
 import "./App.css";
-import AccessDenied from "./pages/AccessDenied";
 
 function App() {
   const [email, setEmail] = useState("");
@@ -366,25 +365,6 @@ function App() {
     setMessage("");
     setCurrentScreen("register");
   }
-// SCP-26 Access Denied UI Preview (development only)
-const isAccessDeniedPreview =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get("preview") ===
-    "access-denied";
-
-if (isAccessDeniedPreview) {
-  return (
-    <AccessDenied
-      onBackToDashboard={() => {
-        window.location.href = "/";
-      }}
-      onBackToInternships={() => {
-        window.location.href = "/?preview=internships";
-      }}
-      onLogout={handleLogout}
-    />
-  );
-}
 // Temporary Internship UI Preview (development only)
 const isAdminInternshipPreview =
   import.meta.env.DEV &&
@@ -630,7 +610,7 @@ if (isInternshipPreview) {
               </div>
 
               <p className="register-prompt">
-                DonÃ¢â‚¬â„¢t have an account?
+                Donâ€™t have an account?
 
                 <a
                   href="#register"
@@ -877,8 +857,8 @@ if (isInternshipPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          Ã‚Â© 2026 Smart CareerPath.{" "}
-          <strong>Learn Ã¢â‚¬Â¢ Improve Ã¢â‚¬Â¢ Grow</strong>
+          Â© 2026 Smart CareerPath.{" "}
+          <strong>Learn â€¢ Improve â€¢ Grow</strong>
         </footer>
       </section>
     </main>
@@ -886,4 +866,3 @@ if (isInternshipPreview) {
 }
 
 export default App;
-
