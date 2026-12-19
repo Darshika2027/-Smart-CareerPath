@@ -630,7 +630,7 @@ if (isInternshipPreview) {
               </div>
 
               <p className="register-prompt">
-                DonÃ¢â‚¬â„¢t have an account?
+                Don't have an account?
 
                 <a
                   href="#register"
