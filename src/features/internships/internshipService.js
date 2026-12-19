@@ -1,4 +1,4 @@
-import { supabase } from "../../lib/supabaseClient.js";
+﻿import { supabase } from "../../lib/supabaseClient.js";
 
 const TABLES = {
   internships: 'internships',
@@ -36,7 +36,15 @@ let previewInternships = [
 ];
 
 function isAdminPreview() {
-  return import.meta.env.DEV && typeof window !== 'undefined' && window.location.hash === '#admin-preview';
+  return (
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    (
+      window.location.hash === '#admin-preview' ||
+      new URLSearchParams(window.location.search).get('preview') ===
+        'admin-internships'
+    )
+  );
 }
 
 /** Client-side navigation guard only. Database authorization is enforced by PostgreSQL. */
@@ -189,3 +197,4 @@ export async function setStatus(internshipId, listingStatus) {
   if (error) throw error;
   return { id: data || internshipId, listing_status: listingStatus };
 }
+
