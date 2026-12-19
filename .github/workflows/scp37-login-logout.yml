@@ -1,4 +1,4 @@
-name: SCP-37 Login Logout Tests
+﻿name: SCP-37 Login Logout Tests
 
 on:
   pull_request:
@@ -14,6 +14,10 @@ permissions:
 jobs:
   login-logout-tests:
     runs-on: ubuntu-latest
+
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: test-publishable-key
 
     steps:
       - name: Checkout repository
