@@ -1,0 +1,58 @@
+{
+  "project": "Smart CareerPath",
+  "story": "SCP-26",
+  "generatedAt": "2026-12-19T20:00:58.846Z",
+  "readOnly": true,
+  "summary": {
+    "passed": 5,
+    "failed": 1,
+    "blocked": 3
+  },
+  "results": [
+    {
+      "name": "Supabase Auth API",
+      "status": "PASS",
+      "detail": "Settings endpoint reachable (HTTP 200)"
+    },
+    {
+      "name": "Table API: profiles",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 200)"
+    },
+    {
+      "name": "Table API: internships",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 200)"
+    },
+    {
+      "name": "Table API: internship_skills",
+      "status": "FAIL",
+      "detail": "HTTP 401: 42501 | permission denied for table internship_skills | Grant the required privileges to the current role with: GRANT SELECT ON public.internship_skills TO anon;"
+    },
+    {
+      "name": "Table API: skills",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 206)"
+    },
+    {
+      "name": "Table API: career_paths",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 206)"
+    },
+    {
+      "name": "Admin login and role",
+      "status": "BLOCKED",
+      "detail": "Test credentials not configured"
+    },
+    {
+      "name": "Student login and role",
+      "status": "BLOCKED",
+      "detail": "Test credentials not configured"
+    },
+    {
+      "name": "Live PostgreSQL RLS inspection",
+      "status": "BLOCKED",
+      "detail": "DATABASE_URL is not configured"
+    }
+  ]
+}
