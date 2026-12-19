@@ -3,7 +3,7 @@
 test.describe("SCP-15 Internship Management", () => {
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/#admin-preview");
+    await page.goto("/?preview=admin-internships");
     await expect(page.locator(".scp-admin-shell")).toBeVisible();
   });
 
@@ -66,3 +66,4 @@ test.describe("SCP-15 Internship Management", () => {
   });
 
 });
+
