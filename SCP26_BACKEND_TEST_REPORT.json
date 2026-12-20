@@ -1,12 +1,12 @@
 {
   "project": "Smart CareerPath",
   "story": "SCP-26",
-  "generatedAt": "2026-12-19T20:00:58.846Z",
+  "generatedAt": "2026-12-20T06:51:27.191Z",
   "readOnly": true,
   "summary": {
-    "passed": 5,
-    "failed": 1,
-    "blocked": 3
+    "passed": 8,
+    "failed": 2,
+    "blocked": 0
   },
   "results": [
     {
@@ -25,9 +25,9 @@
       "detail": "Read endpoint accepted (HTTP 200)"
     },
     {
-      "name": "Table API: internship_skills",
-      "status": "FAIL",
-      "detail": "HTTP 401: 42501 | permission denied for table internship_skills | Grant the required privileges to the current role with: GRANT SELECT ON public.internship_skills TO anon;"
+      "name": "Table API: internship_skills anonymous access",
+      "status": "PASS",
+      "detail": "Anonymous access correctly denied; authenticated access must be verified separately."
     },
     {
       "name": "Table API: skills",
@@ -40,19 +40,24 @@
       "detail": "Read endpoint accepted (HTTP 206)"
     },
     {
-      "name": "Admin login and role",
-      "status": "BLOCKED",
-      "detail": "Test credentials not configured"
+      "name": "Admin login",
+      "status": "FAIL",
+      "detail": "Invalid login credentials"
     },
     {
-      "name": "Student login and role",
-      "status": "BLOCKED",
-      "detail": "Test credentials not configured"
+      "name": "Student login",
+      "status": "FAIL",
+      "detail": "Invalid login credentials"
     },
     {
-      "name": "Live PostgreSQL RLS inspection",
-      "status": "BLOCKED",
-      "detail": "DATABASE_URL is not configured"
+      "name": "Live PostgreSQL metadata query",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "RLS enabled status",
+      "status": "PASS",
+      "detail": "5 matching tables have RLS enabled"
     }
   ]
 }

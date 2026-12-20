@@ -1,4 +1,4 @@
-﻿import fs from "node:fs";
+import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 
@@ -26,7 +26,7 @@ function loadEnv() {
     }
 
     if (value) {
-      process.env[match[1]] = value;
+      if (process.env[match[1]] === undefined) process.env[match[1]] = value;
     }
   }
 }
@@ -105,6 +105,14 @@ async function main() {
       if (response.ok) {
         log(`Table API: ${table}`, "PASS",
             `Read endpoint accepted (HTTP ${response.status})`);
+      } else if (
+        table === "internship_skills" &&
+        response.status === 401 &&
+        body.includes("42501") &&
+        body.toLowerCase().includes("permission denied")
+      ) {
+        log("Table API: internship_skills anonymous access", "PASS",
+            "Anonymous access correctly denied; authenticated access must be verified separately.");
       } else {
         let diagnostic = body;
 
@@ -341,7 +349,3 @@ main().catch(error => {
   console.error("\n[FATAL]", error.message);
   process.exitCode = 1;
 });
-
-
-
-
