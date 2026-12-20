@@ -1,0 +1,63 @@
+{
+  "project": "Smart CareerPath",
+  "story": "SCP-26",
+  "generatedAt": "2026-12-20T06:51:27.191Z",
+  "readOnly": true,
+  "summary": {
+    "passed": 8,
+    "failed": 2,
+    "blocked": 0
+  },
+  "results": [
+    {
+      "name": "Supabase Auth API",
+      "status": "PASS",
+      "detail": "Settings endpoint reachable (HTTP 200)"
+    },
+    {
+      "name": "Table API: profiles",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 200)"
+    },
+    {
+      "name": "Table API: internships",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 200)"
+    },
+    {
+      "name": "Table API: internship_skills anonymous access",
+      "status": "PASS",
+      "detail": "Anonymous access correctly denied; authenticated access must be verified separately."
+    },
+    {
+      "name": "Table API: skills",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 206)"
+    },
+    {
+      "name": "Table API: career_paths",
+      "status": "PASS",
+      "detail": "Read endpoint accepted (HTTP 206)"
+    },
+    {
+      "name": "Admin login",
+      "status": "FAIL",
+      "detail": "Invalid login credentials"
+    },
+    {
+      "name": "Student login",
+      "status": "FAIL",
+      "detail": "Invalid login credentials"
+    },
+    {
+      "name": "Live PostgreSQL metadata query",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "RLS enabled status",
+      "status": "PASS",
+      "detail": "5 matching tables have RLS enabled"
+    }
+  ]
+}
