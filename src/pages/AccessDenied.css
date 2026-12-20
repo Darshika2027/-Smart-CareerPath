@@ -583,3 +583,364 @@
     margin-bottom: 15px;
   }
 }
+
+/* =====================================================
+   SCP-26 ACCESS DENIED - FINAL FULL SCREEN RESPONSIVE FIX
+   ===================================================== */
+
+/* GLOBAL VIEWPORT FIX */
+html,
+body,
+#root {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    overflow: hidden;
+}
+
+#root {
+    min-height: 100dvh;
+}
+
+.scp26-layout,
+.scp26-layout * {
+    box-sizing: border-box;
+}
+
+/* MAIN APPLICATION LAYOUT */
+.scp26-layout {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: #edf4ff;
+}
+
+/* SIDEBAR */
+.scp26-sidebar {
+    flex: 0 0 285px;
+    width: 285px;
+    min-width: 285px;
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* MAIN CONTENT AREA */
+.scp26-main {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* TOP HEADER */
+.scp26-header {
+    flex: 0 0 82px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* CONTENT BACKGROUND */
+.scp26-content {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(16px, 2.5vw, 35px);
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    overflow: auto;
+
+    background:
+        radial-gradient(
+            ellipse at 10% 100%,
+            #d5e9ff 0%,
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            #d7eaff 0%,
+            transparent 45%
+        ),
+        #edf4ff;
+}
+
+/* ACCESS DENIED CARD */
+.scp26-card {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    padding: clamp(20px, 3vw, 45px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #dce8f5;
+    border-radius: 24px;
+    box-shadow: 0 7px 24px rgba(54, 93, 142, 0.09);
+}
+
+/* ILLUSTRATION */
+.scp26-illustration {
+    flex-shrink: 0;
+    max-width: 100%;
+}
+
+/* MAIN HEADING */
+.scp26-card h1 {
+    color: #080d50;
+    font-size: clamp(36px, 4.5vw, 59px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+}
+
+/* DESCRIPTION */
+.scp26-description {
+    max-width: 650px;
+    color: #526889;
+    font-size: clamp(15px, 1.8vw, 21px);
+    line-height: 1.65;
+}
+
+/* DASHBOARD BUTTON */
+.scp26-dashboard-btn {
+    width: min(455px, 100%);
+    min-height: 58px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.scp26-dashboard-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* INTERNSHIPS BUTTON */
+.scp26-internships-btn {
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+
+/* TABLET */
+@media (max-width: 1000px) and (min-width: 651px) {
+    .scp26-sidebar {
+        flex-basis: 235px;
+        width: 235px;
+        min-width: 235px;
+    }
+
+    .scp26-header {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .scp26-content {
+        padding: 18px;
+    }
+
+    .scp26-card {
+        padding: 22px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+    html,
+    body {
+        overflow: hidden;
+    }
+
+    .scp26-layout {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        flex-direction: column;
+    }
+
+    .scp26-sidebar {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        max-height: 155px;
+        padding: 10px 12px;
+        overflow: hidden;
+    }
+
+    .scp26-brand {
+        margin-bottom: 10px;
+    }
+
+    .scp26-navigation {
+        flex-direction: row;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 5px;
+    }
+
+    .scp26-nav-item {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: max-content;
+        min-height: 37px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .scp26-nav-item svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .scp26-main {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .scp26-header {
+        flex: 0 0 65px;
+        height: 65px;
+        min-height: 65px;
+        padding: 8px 13px;
+    }
+
+    .scp26-search {
+        display: none;
+    }
+
+    .scp26-header-user {
+        margin-left: auto;
+        gap: 10px;
+    }
+
+    .scp26-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+    }
+
+    .scp26-user-details {
+        display: none;
+    }
+
+    .scp26-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 12px;
+        overflow: auto;
+    }
+
+    .scp26-card {
+        flex: 1 0 auto;
+        min-height: 100%;
+        padding: 18px 12px;
+        border-radius: 17px;
+    }
+
+    .scp26-illustration {
+        transform: scale(0.85);
+        margin: -10px 0;
+    }
+
+    .scp26-card h1 {
+        font-size: clamp(32px, 9vw, 40px);
+        margin: 8px 0 13px;
+    }
+
+    .scp26-description {
+        font-size: 15px;
+        margin-bottom: 22px;
+    }
+
+    .scp26-dashboard-btn {
+        min-height: 53px;
+        font-size: 16px;
+    }
+
+    .scp26-dashboard-btn svg {
+        width: 22px;
+    }
+
+    .scp26-internships-btn {
+        font-size: 15px;
+        margin-top: 15px;
+    }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 380px) {
+    .scp26-sidebar {
+        max-height: 145px;
+    }
+
+    .scp26-brand-name h2 {
+        font-size: 17px;
+    }
+
+    .scp26-content {
+        padding: 8px;
+    }
+
+    .scp26-card {
+        padding: 12px 8px;
+    }
+
+    .scp26-illustration {
+        transform: scale(0.75);
+        margin: -20px 0;
+    }
+}
+
+/* SHORT DESKTOP SCREENS */
+@media (max-height: 700px) and (min-width: 651px) {
+    .scp26-content {
+        padding: 12px;
+    }
+
+    .scp26-card {
+        padding: 12px;
+    }
+
+    .scp26-illustration {
+        transform: scale(0.75);
+        margin: -22px 0;
+    }
+
+    .scp26-card h1 {
+        font-size: 38px;
+        margin: 4px 0 10px;
+    }
+
+    .scp26-description {
+        font-size: 17px;
+        margin-bottom: 15px;
+    }
+}
+
