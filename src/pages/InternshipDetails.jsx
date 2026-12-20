@@ -1,11 +1,11 @@
 
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
+import "../styles/InternshipDetails.css";
 
 import {
   ArrowLeft,
   Building2,
-  MapPin,
   ExternalLink,
   Code2,
   BriefcaseBusiness,
@@ -18,46 +18,73 @@ import {
 import { getInternshipDetails } from "../services/internshipService";
 
 export default function InternshipDetails() {
-  const { id } = useParams();
+  const { id: routeId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get internship ID from route params or URL
+  const pathParts = location.pathname.split("/").filter(Boolean);
+
+  const id =
+    routeId ||
+    (pathParts[0] === "internships" && pathParts.length > 1
+      ? pathParts[1]
+      : null);
 
   const [internship, setInternship] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let isMounted = true;
+
     async function loadInternship() {
       setLoading(true);
       setError("");
+      setInternship(null);
 
       try {
         if (!id) {
-          setError("Internship ID is missing.");
-          return;
+          throw new Error("Internship ID is missing.");
         }
 
         const data = await getInternshipDetails(id);
 
         if (!data) {
-          setError("Internship not found or is not available.");
-          return;
+          throw new Error(
+            "Internship not found or is not available."
+          );
         }
 
-        setInternship(data);
+        if (isMounted) {
+          setInternship(data);
+        }
       } catch (err) {
-  console.error(
-    "INTERNSHIP ERROR DETAILS:",
-    JSON.stringify(err, Object.getOwnPropertyNames(err), 2)
-  );
+        console.error("INTERNSHIP ERROR DETAILS:", err);
 
-  setError("Unable to load internship details. Please try again.");
-} finally {
-  setLoading(false);
-}
+        if (isMounted) {
+          setError(
+            err.message ||
+            "Unable to load internship details. Please try again."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
     }
 
     loadInternship();
+
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
+
+  // ========================================
+  // LOADING
+  // ========================================
 
   if (loading) {
     return (
@@ -68,18 +95,33 @@ export default function InternshipDetails() {
     );
   }
 
+  // ========================================
+  // ERROR
+  // ========================================
+
   if (error) {
     return (
       <div className="details-message error-message">
         <AlertCircle size={30} />
+
         <h2>Internship Unavailable</h2>
+
         <p>{error}</p>
+
         <button onClick={() => navigate("/internships")}>
           Back to Internships
         </button>
       </div>
     );
   }
+
+  if (!internship) {
+    return null;
+  }
+
+  // ========================================
+  // INTERNSHIP DATA
+  // ========================================
 
   const careerCategory =
     internship.career_paths?.name || "Not specified";
@@ -91,8 +133,13 @@ export default function InternshipDetails() {
   const isDemo = internship.listing_type === "Demo";
   const isHistorical = internship.listing_type === "Historical";
 
+  // ========================================
+  // MAIN UI
+  // ========================================
+
   return (
     <div className="details-page">
+
       <button
         className="back-button"
         onClick={() => navigate("/internships")}
@@ -101,10 +148,15 @@ export default function InternshipDetails() {
         Back to Internships
       </button>
 
+      {/* INTERNSHIP BANNER */}
+
       <section className="internship-banner">
+
         <div className="banner-top">
+
           <span className="demo-badge">
             <Info size={14} />
+
             {isDemo
               ? "DEMO OPPORTUNITY"
               : isHistorical
@@ -115,6 +167,7 @@ export default function InternshipDetails() {
           <span className="category-badge">
             {careerCategory}
           </span>
+
         </div>
 
         <h1>{internship.title}</h1>
@@ -122,33 +175,54 @@ export default function InternshipDetails() {
         <div className="company-details">
           <span>
             <Building2 size={18} />
-            {internship.company_name || "Organization not specified"}
+            {internship.company_name ||
+              "Organization not specified"}
           </span>
         </div>
 
         <div className="banner-footer">
+
           <span>
             <BriefcaseBusiness size={16} />
             Internship Opportunity
           </span>
+
           {internship.checked_at && (
             <span>
-              Checked: {new Date(internship.checked_at).toLocaleDateString()}
+              Checked:{" "}
+              {new Date(
+                internship.checked_at
+              ).toLocaleDateString()}
             </span>
           )}
+
         </div>
+
       </section>
 
+      {/* DETAILS GRID */}
+
       <div className="details-grid">
+
         <div className="details-main">
-          <section className="info-card">
-            <h2>Internship Description</h2>
-            <p>
-              {internship.description || "Description not provided."}
-            </p>
-          </section>
+
+          {/* DESCRIPTION */}
 
           <section className="info-card">
+
+            <h2>Internship Description</h2>
+
+            <p>
+              {internship.description ||
+                "Description not provided."}
+            </p>
+
+          </section>
+
+          {/* TECHNICAL SKILLS */}
+
+          <section className="info-card">
+
             <h2>
               <Code2 size={20} />
               Required Technical Skills
@@ -159,68 +233,106 @@ export default function InternshipDetails() {
             </p>
 
             <div className="skills-list">
+
               {skills.length > 0 ? (
                 skills.map((skill) => (
-                  <span className="skill-tag" key={skill.id}>
+                  <span
+                    className="skill-tag"
+                    key={skill.id}
+                  >
                     {skill.name}
                   </span>
                 ))
               ) : (
                 <p>No technical skills specified.</p>
               )}
+
             </div>
+
           </section>
+
+          {/* ELIGIBILITY */}
 
           {internship.eligibility_notes && (
             <section className="info-card">
+
               <h2>Eligibility Requirements</h2>
+
               <p>{internship.eligibility_notes}</p>
+
             </section>
           )}
 
+          {/* DEMO / HISTORICAL NOTICE */}
+
           {(isDemo || isHistorical) && (
             <section className="demo-notice">
+
               <div className="notice-icon">
                 <Info size={22} />
               </div>
+
               <div>
+
                 <h3>
                   {isDemo
                     ? "Demonstration Opportunity"
                     : "Historical Opportunity"}
                 </h3>
+
                 <p>
                   {isDemo
                     ? "This is a demonstration record for testing Smart CareerPath. It is not a verified genuine internship vacancy."
                     : "This is a historical internship record. It should not be treated as a currently available vacancy."}
                 </p>
+
               </div>
+
             </section>
           )}
+
         </div>
 
+        {/* RIGHT SIDE */}
+
         <aside className="details-side">
+
+          {/* CAREER CATEGORY */}
+
           <section className="info-card side-card">
+
             <h2>Career Category</h2>
 
             <div className="category-box">
+
               <GraduationCap size={24} />
+
               <div>
+
                 <strong>{careerCategory}</strong>
+
                 <span>Associated Career Path</span>
+
               </div>
+
             </div>
+
           </section>
 
+          {/* SOURCE INFORMATION */}
+
           <section className="info-card side-card">
+
             <h2>Source / Application Information</h2>
 
             <div className="source-content">
+
               <div className="source-icon">
                 <ExternalLink size={20} />
               </div>
 
               <div>
+
                 <strong>
                   {internship.source_url
                     ? "External Source Available"
@@ -236,20 +348,33 @@ export default function InternshipDetails() {
                     View Original Source
                   </a>
                 ) : (
-                  <p>No external source link is available.</p>
+                  <p>
+                    No external source link is available.
+                  </p>
                 )}
+
               </div>
+
             </div>
+
           </section>
+
+          {/* ELIGIBILITY */}
 
           {internship.eligibility_notes && (
             <section className="info-card side-card">
+
               <h2>Eligibility</h2>
+
               <p>{internship.eligibility_notes}</p>
+
             </section>
           )}
+
         </aside>
+
       </div>
+
     </div>
   );
 }

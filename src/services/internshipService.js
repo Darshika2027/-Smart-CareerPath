@@ -1,6 +1,5 @@
 
-import { supabase } from "../lib/supabase";
-
+import { supabase } from "../lib/supabaseClient";
 export async function getInternshipDetails(internshipId) {
   const { data, error } = await supabase
     .from("internships")

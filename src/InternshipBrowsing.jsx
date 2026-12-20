@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
@@ -9,6 +10,7 @@ function InternshipBrowsing() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
+  const navigate = useNavigate();
 
   async function loadInternships() {
     setLoading(true);
@@ -134,12 +136,9 @@ function InternshipBrowsing() {
     return "Real";
   }
 
-  function handleViewDetails(item) {
-    window.alert(
-      `Internship: ${item.title}\n\nFull internship details will be available in the SCP-14 feature.`
-    );
-  }
-
+ function handleViewDetails(item) {
+  navigate(`/internships/${item.id}`);
+}
   return (
     <div className="internship-page">
 

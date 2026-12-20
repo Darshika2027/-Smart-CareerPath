@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 
 import {
@@ -21,6 +22,10 @@ import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
 import InternshipBrowsing from "./InternshipBrowsing";
+
+import { Routes, Route } from "react-router-dom";
+
+
 
 import "./App.css";
 
@@ -84,13 +89,10 @@ function App() {
     };
   }, []);
 
-    // CHECK AUTHENTICATED USER ROLE
+  // CHECK AUTHENTICATED USER ROLE
   useEffect(() => {
     if (!authReady) return;
-
     if (!session) return;
-
-    // Do not redirect while resetting the password
     if (currentScreen === "reset") return;
 
     let isActive = true;
@@ -105,7 +107,6 @@ function App() {
 
         if (!isActive) return;
 
-        // Handle network or database errors
         if (error) {
           await supabase.auth.signOut();
 
@@ -120,22 +121,18 @@ function App() {
           return;
         }
 
-        // Deny access if the user has no valid Student role
         if (!data || data.role?.toLowerCase() !== "student") {
           await supabase.auth.signOut();
 
           if (isActive) {
             setCurrentScreen("login");
             setMessageType("error");
-            setMessage(
-              "Your account does not have student access."
-            );
+            setMessage("Your account does not have student access.");
           }
 
           return;
         }
 
-        // Allow verified Students to access the Student interface
         if (isActive) {
           setCurrentScreen("profile");
           setMessage("");
@@ -218,18 +215,13 @@ function App() {
         password: password,
       });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       setMessageType("success");
       setMessage("Login successful! Loading your profile...");
     } catch (error) {
       setMessageType("error");
-      setMessage(
-        error.message || "Login failed. Please try again."
-      );
-
+      setMessage(error.message || "Login failed. Please try again.");
       console.error("Login error:", error);
     } finally {
       setLoading(false);
@@ -279,9 +271,7 @@ function App() {
         }
       );
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       setMessageType("success");
       setMessage(
@@ -289,10 +279,7 @@ function App() {
       );
     } catch (error) {
       setMessageType("error");
-      setMessage(
-        error.message || "Unable to send password reset email."
-      );
-
+      setMessage(error.message || "Unable to send password reset email.");
       console.error("Password reset error:", error);
     } finally {
       setLoading(false);
@@ -331,16 +318,11 @@ function App() {
         password: password,
       });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      // Sign out after successfully updating the password
       const { error: signOutError } = await supabase.auth.signOut();
 
-      if (signOutError) {
-        throw signOutError;
-      }
+      if (signOutError) throw signOutError;
 
       setPassword("");
       setConfirmPassword("");
@@ -351,10 +333,7 @@ function App() {
       );
     } catch (error) {
       setMessageType("error");
-      setMessage(
-        error.message || "Unable to update your password."
-      );
-
+      setMessage(error.message || "Unable to update your password.");
       console.error("Update password error:", error);
     } finally {
       setLoading(false);
@@ -367,19 +346,33 @@ function App() {
     setMessage("");
     setCurrentScreen("register");
   }
-// Temporary Internship UI Preview (development only)
-const isInternshipPreview =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get("preview") ===
-    "internships";
 
-if (isInternshipPreview) {
-  return <InternshipBrowsing />;
-}
-  if (currentScreen === "profile") {
-    return <StudentProfile onLogout={handleLogout} />;
+  // TEMPORARY INTERNSHIP UI PREVIEW
+  const isInternshipPreview =
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get("preview") ===
+      "internships";
+
+  if (isInternshipPreview) {
+    return <InternshipBrowsing />;
   }
 
+ 
+ 
+// STUDENT PROFILE AND INTERNSHIP DETAILS ROUTING
+if (currentScreen === "profile") {
+  return (
+    <Routes>
+      <Route
+        path="*"
+        element={<StudentProfile onLogout={handleLogout} />}
+      />
+    </Routes>
+  );
+}
+
+
+  // REGISTRATION
   if (currentScreen === "register") {
     return <Registration onBackToLogin={backToLogin} />;
   }
@@ -471,8 +464,7 @@ if (isInternshipPreview) {
                 </h2>
 
                 <p>
-                  Log in to your{" "}
-                  <strong>Smart CareerPath</strong> account.
+                  Log in to your <strong>Smart CareerPath</strong> account.
                 </p>
               </header>
 
@@ -539,9 +531,7 @@ if (isInternshipPreview) {
                         setShowPassword((current) => !current)
                       }
                       aria-label={
-                        showPassword
-                          ? "Hide password"
-                          : "Show password"
+                        showPassword ? "Hide password" : "Show password"
                       }
                     >
                       {showPassword ? (
@@ -582,15 +572,8 @@ if (isInternshipPreview) {
                   disabled={loading}
                 >
                   <LogIn size={22} strokeWidth={2.5} />
-
-                  <span>
-                    {loading ? "Please wait..." : "Login"}
-                  </span>
-
-                  <ArrowRight
-                    className="button-arrow"
-                    size={23}
-                  />
+                  <span>{loading ? "Please wait..." : "Login"}</span>
+                  <ArrowRight className="button-arrow" size={23} />
                 </button>
               </form>
 
@@ -603,10 +586,7 @@ if (isInternshipPreview) {
               <p className="register-prompt">
                 Don’t have an account?
 
-                <a
-                  href="#register"
-                  onClick={handleRegisterClick}
-                >
+                <a href="#register" onClick={handleRegisterClick}>
                   Register Now <ArrowRight size={20} />
                 </a>
               </p>
@@ -640,9 +620,7 @@ if (isInternshipPreview) {
 
               <form onSubmit={handleResetSubmit} noValidate>
                 <div className="field-group">
-                  <label htmlFor="reset-email">
-                    Email Address
-                  </label>
+                  <label htmlFor="reset-email">Email Address</label>
 
                   <div className="input-shell">
                     <span className="input-icon">
@@ -670,15 +648,10 @@ if (isInternshipPreview) {
                   disabled={loading}
                 >
                   <Send size={21} />
-
                   <span>
                     {loading ? "Please wait..." : "Send Reset Link"}
                   </span>
-
-                  <ArrowRight
-                    className="button-arrow"
-                    size={23}
-                  />
+                  <ArrowRight className="button-arrow" size={23} />
                 </button>
               </form>
 
@@ -718,14 +691,9 @@ if (isInternshipPreview) {
                 </div>
               )}
 
-              <form
-                onSubmit={handleUpdatePassword}
-                noValidate
-              >
+              <form onSubmit={handleUpdatePassword} noValidate>
                 <div className="field-group">
-                  <label htmlFor="new-password">
-                    New Password
-                  </label>
+                  <label htmlFor="new-password">New Password</label>
 
                   <div className="input-shell">
                     <span className="input-icon">
@@ -752,9 +720,7 @@ if (isInternshipPreview) {
                         setShowPassword((current) => !current)
                       }
                       aria-label={
-                        showPassword
-                          ? "Hide password"
-                          : "Show password"
+                        showPassword ? "Hide password" : "Show password"
                       }
                     >
                       {showPassword ? (
@@ -778,9 +744,7 @@ if (isInternshipPreview) {
 
                     <input
                       id="confirm-password"
-                      type={
-                        showConfirmPassword ? "text" : "password"
-                      }
+                      type={showConfirmPassword ? "text" : "password"}
                       placeholder="Confirm your new password"
                       value={confirmPassword}
                       onChange={(event) => {
@@ -818,15 +782,10 @@ if (isInternshipPreview) {
                   disabled={loading}
                 >
                   <LockKeyhole size={21} />
-
                   <span>
                     {loading ? "Please wait..." : "Update Password"}
                   </span>
-
-                  <ArrowRight
-                    className="button-arrow"
-                    size={23}
-                  />
+                  <ArrowRight className="button-arrow" size={23} />
                 </button>
               </form>
             </div>
@@ -834,11 +793,7 @@ if (isInternshipPreview) {
 
           {/* SECURITY NOTE */}
           <div className="security-note">
-            <ShieldCheck
-              size={23}
-              fill="#10b981"
-              color="#10b981"
-            />
+            <ShieldCheck size={23} fill="#10b981" color="#10b981" />
 
             <span>
               Your information is securely protected
