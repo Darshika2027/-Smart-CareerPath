@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
 const testUser = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -171,18 +171,18 @@ test("05 - Successful Student login verifies role and opens profile", async ({ p
   ).toBeVisible({ timeout: 15000 });
 });
 
-test("06 - Admin role opens Administrator Workspace", async ({ page }) => {
+test("06 - Unverified Student role is denied protected access", async ({ page }) => {
   await mockSupabase(page, { role: "admin" });
 
   await page.goto("/");
   await login(page);
 
   await expect(
-    page.getByRole("heading", { name: "Internship Opportunities Management" })
+    page.getByText("Your account does not have student access.")
   ).toBeVisible({ timeout: 15000 });
 
   await expect(
-    page.getByRole("button", { name: "Logout" })
+    page.getByRole("button", { name: "Login" })
   ).toBeVisible();
 });
 
