@@ -4,6 +4,8 @@ import { supabase } from "../lib/supabaseClient";
 import TechnicalSkills from "./TechnicalSkills";
 import "../styles/StudentProfile.css";
 import InternshipBrowsing from "../InternshipBrowsing";
+import SkillMatching from "../features/matching/SkillMatching";
+import CareerGoal from "../components/CareerGoal";
 // ========================================
 // SIDEBAR SVG ICON COMPONENT
 // ========================================
@@ -656,12 +658,18 @@ function StudentProfile({ onLogout }) {
         {/* PROFILE CONTENT */}
 
         <div className="profile-container">
-  {activeNav === "Technical Skills" ? (
+  
+{activeNav === "Technical Skills" ? (
     <TechnicalSkills />
+  ) : activeNav === "Career Path" ? (
+    <CareerGoal embedded={true} />
   ) : activeNav === "Internships" ? (
     <InternshipBrowsing />
+  ) : activeNav === "Skill Matching" ? (
+    <SkillMatching />
   ) : (
     <>
+
 
           {/* PAGE HEADING WITH ICON */}
 
