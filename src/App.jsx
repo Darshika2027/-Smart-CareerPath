@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -877,8 +877,8 @@ if (isInternshipPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          © 2026 Smart CareerPath.{" "}
-          <strong>Learn • Improve • Grow</strong>
+          Ã‚Â© 2026 Smart CareerPath.{" "}
+          <strong>Learn Ã¢â‚¬Â¢ Improve Ã¢â‚¬Â¢ Grow</strong>
         </footer>
       </section>
     </main>

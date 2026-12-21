@@ -17,7 +17,7 @@ for (const viewport of viewports) {
       height: viewport.height
     });
 
-    await page.goto("/?preview=admin-internships");
+    await page.goto("/#admin-preview");
 
     await expect(page.locator(".scp-admin-shell")).toBeVisible();
 
@@ -43,4 +43,3 @@ for (const viewport of viewports) {
     });
   });
 }
-
