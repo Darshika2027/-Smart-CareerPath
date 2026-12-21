@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -383,9 +383,6 @@ if (isAccessDeniedPreview) {
       onLogout={handleLogout}
     />
   );
-}
-if (isInternshipPreview) {
-  return <React.Suspense fallback={<div className="scp-loading">Loading internships...</div>}><InternshipBrowsing /></React.Suspense>;
 }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
@@ -859,8 +856,8 @@ if (isInternshipPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          Ã‚Â© 2026 Smart CareerPath.{" "}
-          <strong>Learn Ã¢â‚¬Â¢ Improve Ã¢â‚¬Â¢ Grow</strong>
+          Ãƒâ€šÃ‚Â© 2026 Smart CareerPath.{" "}
+          <strong>Learn ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Improve ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Grow</strong>
         </footer>
       </section>
     </main>
@@ -868,3 +865,4 @@ if (isInternshipPreview) {
 }
 
 export default App;
+
