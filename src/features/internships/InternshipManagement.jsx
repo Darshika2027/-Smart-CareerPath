@@ -135,19 +135,34 @@ export default function InternshipManagement({ onLogout }) {
   const openEdit = (record) => { setEditingRecord(record); setFormOpen(true); };
 
   const handleSave = async (values) => {
-    setSaving(true); setNotice('');
+    setSaving(true);
+    setNotice('');
+    setPageError('');
+
     try {
       await saveInternship(values, editingRecord?.id || null);
-      setFormOpen(false); setEditingRecord(null);
-      setNotice(editingRecord ? 'Internship updated successfully.' : 'Internship created successfully.');
+
+      const successMessage = editingRecord
+        ? 'Internship updated successfully.'
+        : 'Internship created successfully.';
+
+      setFormOpen(false);
+      setEditingRecord(null);
+      setNotice(successMessage);
+
       await refresh(false);
+    } catch (error) {
+      console.error('[SCP-15] Internship save failed:', error);
+      setPageError(error?.message || 'Unable to save internship.');
+      throw error;
+    } finally {
+      setSaving(false);
     }
-finally { setSaving(false); }
   };
 
   const handleStatusChange = async (record, nextStatus) => {
-    if (nextStatus === 'Archived' && !window.confirm(`Archive Ã¢â‚¬Å“${record.title}Ã¢â‚¬Â? The record and its skill associations will be retained, but it will be hidden from student listings.`)) return;
-    if (nextStatus === 'Published' && !window.confirm(`Publish Ã¢â‚¬Å“${record.title}Ã¢â‚¬Â? It will become available to permitted student-facing pages.`)) return;
+    if (nextStatus === 'Archived' && !window.confirm(`Archive ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ${record.title}ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â? The record and its skill associations will be retained, but it will be hidden from student listings.`)) return;
+    if (nextStatus === 'Published' && !window.confirm(`Publish ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ${record.title}ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â? It will become available to permitted student-facing pages.`)) return;
     setBusyRecordId(record.id); setNotice(''); setPageError('');
     try {
       await setStatus(record.id, nextStatus);
@@ -206,10 +221,10 @@ finally { setSaving(false); }
         {notice && <div className="scp-alert scp-alert-success scp-page-alert"><CheckCircle2 size={18} />{notice}<button type="button" onClick={() => setNotice('')} aria-label="Dismiss"><X size={16} /></button></div>}
 
         <section className="scp-stats-grid" aria-label="Internship statistics">
-          <StatCard icon={BriefcaseBusiness} label="Total Internships" value={loading ? '–' : stats.total} tone="blue" note="All managed records" />
-          <StatCard icon={CheckCircle2} label="Published" value={loading ? '–' : stats.published} tone="green" note="Visible to students" />
-          <StatCard icon={FileText} label="Draft" value={loading ? '–' : stats.draft} tone="purple" note="Not yet published" />
-          <StatCard icon={Archive} label="Archived" value={loading ? '–' : stats.archived} tone="orange" note="Retained records" />
+          <StatCard icon={BriefcaseBusiness} label="Total Internships" value={loading ? '–Â' : stats.total} tone="blue" note="All managed records" />
+          <StatCard icon={CheckCircle2} label="Published" value={loading ? '–Â' : stats.published} tone="green" note="Visible to students" />
+          <StatCard icon={FileText} label="Draft" value={loading ? '–Â' : stats.draft} tone="purple" note="Not yet published" />
+          <StatCard icon={Archive} label="Archived" value={loading ? '–Â' : stats.archived} tone="orange" note="Retained records" />
         </section>
 
         <section className="scp-records-panel">
@@ -239,7 +254,7 @@ finally { setSaving(false); }
                     : pageRecords.map((record, index) => <tr key={record.id}>
                       <td className="scp-number-col">{(currentPage - 1) * PAGE_SIZE + index + 1}</td>
                       <td><div className="scp-title-cell"><b>{record.title}</b>{record.listing_type === 'Demo' && <span className="scp-mini-tag demo">Demo</span>}{record.listing_type === 'Historical' && <span className="scp-mini-tag historical">Historical</span>}</div></td>
-                      <td><span className="scp-company">{record.company_name || '–'}</span></td>
+                      <td><span className="scp-company">{record.company_name || '–Â'}</span></td>
                       <td><span className="scp-career-pill">{record.career?.name || 'Unavailable'}</span></td>
                       <td><div className="scp-skill-chips">{(record.requiredSkills || []).slice(0, 3).map((skill) => <span key={skill.id}>{skill.name}</span>)}{(record.requiredSkills || []).length > 3 && <span>+{record.requiredSkills.length - 3}</span>}{!record.requiredSkills?.length && <small>None selected</small>}</div></td>
                       <td><TypeBadge value={record.listing_type} /></td>
@@ -284,19 +299,19 @@ finally { setSaving(false); }
   <div className="scp-analytics-summary">
     <article className="scp-analytics-summary-card total">
       <span className="scp-summary-icon"><BriefcaseBusiness size={27} strokeWidth={2} aria-hidden="true" /></span>
-      <div><small>Total Internships</small><strong>{loading ? '–' : stats.total}</strong><span>All internship records</span></div>
+      <div><small>Total Internships</small><strong>{loading ? '–Â' : stats.total}</strong><span>All internship records</span></div>
     </article>
     <article className="scp-analytics-summary-card published">
       <span className="scp-summary-icon"><CheckCircle2 size={27} strokeWidth={2} aria-hidden="true" /></span>
-      <div><small>Published</small><strong>{loading ? '–' : stats.published}</strong><span>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}% of total records</span></div>
+      <div><small>Published</small><strong>{loading ? '–Â' : stats.published}</strong><span>{stats.total ? Math.round(stats.published / stats.total * 100) : 0}% of total records</span></div>
     </article>
     <article className="scp-analytics-summary-card draft">
       <span className="scp-summary-icon"><FileText size={27} strokeWidth={2} aria-hidden="true" /></span>
-      <div><small>Draft</small><strong>{loading ? '–' : stats.draft}</strong><span>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}% of total records</span></div>
+      <div><small>Draft</small><strong>{loading ? '–Â' : stats.draft}</strong><span>{stats.total ? Math.round(stats.draft / stats.total * 100) : 0}% of total records</span></div>
     </article>
     <article className="scp-analytics-summary-card archived">
       <span className="scp-summary-icon"><Archive size={27} strokeWidth={2} aria-hidden="true" /></span>
-      <div><small>Archived</small><strong>{loading ? '–' : stats.archived}</strong><span>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}% of total records</span></div>
+      <div><small>Archived</small><strong>{loading ? '–Â' : stats.archived}</strong><span>{stats.total ? Math.round(stats.archived / stats.total * 100) : 0}% of total records</span></div>
     </article>
   </div>
 
@@ -366,7 +381,7 @@ finally { setSaving(false); }
     }}
   >
     <div className="scp-modern-donut-center">
-      <strong>{loading ? '–' : stats.total}</strong>
+      <strong>{loading ? '–Â' : stats.total}</strong>
       <span>Total Records</span>
     </div>
   </div>
@@ -396,7 +411,7 @@ finally { setSaving(false); }
     <span><b>Data integrity reminder</b><small>Only Published opportunities are intended for student-facing browsing. Draft and Archived records remain available in this administrator view.</small></span>
   </div>
 </div>}        </section>
-        <footer className="scp-page-footer">© {CURRENT_YEAR} Smart CareerPath <span>Administrator Internship Management</span></footer>
+        <footer className="scp-page-footer">Â© {CURRENT_YEAR} Smart CareerPath <span>Administrator Internship Management</span></footer>
       </main>
 
       {formOpen && <InternshipForm open={true} onClose={() => { if (!saving) setFormOpen(false); }} onSave={handleSave} internship={editingRecord} careerPaths={careerPaths} skills={skills} saving={saving} />}
@@ -414,3 +429,4 @@ finally { setSaving(false); }
     </div>
   );
 }
+

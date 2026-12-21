@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -21,7 +21,6 @@ import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
 const InternshipBrowsing = React.lazy(() => import("./InternshipBrowsing"));
-const AdminInternshipsPage = React.lazy(() => import("./features/internships/AdminInternshipsPage"));
 
 import "./App.css";
 import AccessDenied from "./pages/AccessDenied";
@@ -385,26 +384,6 @@ if (isAccessDeniedPreview) {
     />
   );
 }
-// Temporary Internship UI Preview (development only)
-const isAdminInternshipPreview =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get("preview") ===
-    "admin-internships";
-
-if (isAdminInternshipPreview) {
-  return <React.Suspense fallback={<div className="scp-loading">Loading administrator page...</div>}><AdminInternshipsPage /></React.Suspense>;
-}
-const isInternshipPreview =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get("preview") ===
-    "internships";
-
-if (isInternshipPreview) {
-  return <React.Suspense fallback={<div className="scp-loading">Loading internships...</div>}><InternshipBrowsing /></React.Suspense>;
-}
-  if (currentScreen === "admin") {
-    return <React.Suspense fallback={<div className="scp-loading">Loading administrator page...</div>}><AdminInternshipsPage onLogout={handleLogout} /></React.Suspense>;
-  }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
   }
@@ -877,8 +856,8 @@ if (isInternshipPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          © 2026 Smart CareerPath.{" "}
-          <strong>Learn • Improve • Grow</strong>
+          Ãƒâ€šÃ‚Â© 2026 Smart CareerPath.{" "}
+          <strong>Learn ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Improve ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Grow</strong>
         </footer>
       </section>
     </main>

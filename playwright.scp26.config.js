@@ -7,14 +7,6 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: "list",
-
-  webServer: {
-    command: "npx vite --host 127.0.0.1 --port 5181 --strictPort",
-    url: "http://127.0.0.1:5181",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000
-  },
-
   use: {
     baseURL: "http://127.0.0.1:5181",
     browserName: "chromium",
