@@ -1,0 +1,13 @@
+﻿{
+  "name": "smart-careerpath-scp25-security",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:rls": "node scripts/test-rls.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0",
+    "dotenv": "^16.0.0"
+  }
+}
