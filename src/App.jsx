@@ -365,6 +365,19 @@ function App() {
     setMessage("");
     setCurrentScreen("register");
   }
+// SCP-17 Internship UI Preview (development only)
+const isInternshipsPreview =
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get("preview") ===
+    "internships";
+
+if (isInternshipsPreview) {
+  return (
+    <React.Suspense fallback={<div>Loading internships...</div>}>
+      <InternshipBrowsing />
+    </React.Suspense>
+  );
+}
 // SCP-26 Access Denied UI Preview (development only)
 const isAccessDeniedPreview =
   import.meta.env.DEV &&
