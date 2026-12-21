@@ -172,13 +172,13 @@ test("05 - Successful Student login verifies role and opens profile", async ({ p
 });
 
 test("06 - Unverified Student role is denied protected access", async ({ page }) => {
-  await mockSupabase(page, { role: "admin" });
+  await mockSupabase(page, { role: "unverified" });
 
   await page.goto("/");
   await login(page);
 
   await expect(
-    page.getByText("Your account does not have student access.")
+    page.getByText("Your account does not have access.")
   ).toBeVisible({ timeout: 15000 });
 
   await expect(
