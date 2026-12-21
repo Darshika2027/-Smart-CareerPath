@@ -67,9 +67,9 @@
   letter-spacing: 0.5px;
 }
 
-.internship-access-label span {
+.internship-access-label svg {
+  flex-shrink: 0;
   color: #0874d5;
-  font-size: 17px;
 }
 
 .internship-hero-art {
@@ -114,8 +114,9 @@
   position: absolute;
   top: 20px;
   left: 15px;
+  width: 35px;
+  height: 35px;
   color: rgba(255, 255, 255, 0.75);
-  font-size: 35px;
 }
 
 /* SUMMARY CARDS */
@@ -390,9 +391,9 @@
   font-weight: 600;
 }
 
-.internship-category-name span {
+.internship-category-name svg {
+  flex-shrink: 0;
   color: #536e91;
-  font-size: 17px;
 }
 
 .internship-card-middle {
@@ -454,10 +455,9 @@
   line-height: 1.5;
 }
 
-.internship-notice span {
+.internship-notice svg {
+  flex-shrink: 0;
   color: #58718d;
-  font-size: 15px;
-  font-weight: 800;
 }
 
 .internship-notice.real-notice {
@@ -513,8 +513,8 @@
   font-weight: 600;
 }
 
-.internship-info-note span {
-  font-size: 18px;
+.internship-info-note svg {
+  flex-shrink: 0;
   color: #2367ae;
 }
 
@@ -977,6 +977,81 @@
   }
 
   .skill-gap-refresh {
+    width: 100%;
+  }
+}
+
+
+/* =========================================
+   SCP-17 - PROFESSIONAL SKILL ANALYSIS ACTIONS
+========================================= */
+
+.internship-card-action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.internship-card-action button {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.internship-card-action .view-details-button {
+  border: 1px solid #0868d5;
+  background: #0868d5;
+  color: #ffffff;
+}
+
+.internship-card-action .view-details-button:hover {
+  background: #064da8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(8, 77, 168, 0.16);
+}
+
+.internship-card-action .skill-analysis-button {
+  border: 1px solid #c9dcf4;
+  background: #f1f6fd;
+  color: #174f91;
+}
+
+.internship-card-action .skill-analysis-button:hover {
+  border-color: #8bb8e9;
+  background: #e5f0ff;
+  transform: translateY(-1px);
+}
+
+.internship-card-action button:focus-visible {
+  outline: 3px solid rgba(42, 119, 211, 0.3);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .internship-card-action {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .internship-card-action button {
+    flex: 1 1 145px;
+  }
+}
+
+@media (max-width: 700px) {
+  .internship-card-action {
+    flex-direction: column;
+  }
+
+  .internship-card-action button {
     width: 100%;
   }
 }

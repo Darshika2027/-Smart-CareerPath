@@ -660,6 +660,8 @@ function StudentProfile({ onLogout }) {
     <TechnicalSkills />
   ) : activeNav === "Internships" ? (
     <InternshipBrowsing />
+  ) : activeNav === "Skill Matching" ? (
+    <InternshipBrowsing mode="matching" />
   ) : (
     <>
 

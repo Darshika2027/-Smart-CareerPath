@@ -1,4 +1,4 @@
-﻿import { supabase } from "../../lib/supabaseClient.js";
+import { supabase } from "../../lib/supabaseClient.js";
 
 /**
  * Read-only comparison of the authenticated student's saved skills
@@ -91,12 +91,21 @@ export async function getSkillGapForInternship(internshipId) {
       String(skill.id),
       {
         id: String(skill.id),
-        name: skill.name || `Skill #${skill.id}`,
+        name: skill.name,
         category: skill.category || "",
       },
     ])
   );
 
+  const unavailableSkillIds = requiredIds.filter(
+    (id) => !skillById.has(id)
+  );
+
+  if (unavailableSkillIds.length > 0) {
+    throw new Error(
+      "Some required skills are missing from the technical skill catalogue. Please contact the administrator."
+    );
+  }
   const studentSkillIds = new Set(
     (studentSkillsResult.data ?? []).map((row) => String(row.skill_id))
   );
@@ -105,12 +114,7 @@ export async function getSkillGapForInternship(internshipId) {
   const missing = [];
 
   for (const skillId of requiredIds) {
-    const skill =
-      skillById.get(skillId) ?? {
-        id: skillId,
-        name: `Skill #${skillId}`,
-        category: "",
-      };
+    const skill = skillById.get(skillId);
 
     if (studentSkillIds.has(skillId)) {
       matched.push(skill);

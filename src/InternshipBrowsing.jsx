@@ -1,10 +1,11 @@
 
 import { useEffect, useMemo, useState } from "react";
+import { ShieldCheck, BriefcaseBusiness, Sparkles, Layers, FlaskConical, Search, Tag, Building2, Info, CircleHelp } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { getSkillGapForInternship } from "./features/internships/skillGapService";
 import "./InternshipBrowsing.css";
 
-function InternshipBrowsing() {
+function InternshipBrowsing({ mode = "browse" }) {
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -187,21 +188,25 @@ function InternshipBrowsing() {
       {/* HERO BANNER */}
       <section className="internship-hero">
         <div className="internship-hero-content">
-          <h1>Internship Opportunities</h1>
+          <h1>
+            {mode === "matching" ? "Skill Matching" : "Internship Opportunities"}
+          </h1>
 
           <p>
-            Find opportunities that match your career path.
+            {mode === "matching" ? "Compare your saved technical skills with published internship requirements." : "Find opportunities that match your career path."}
           </p>
 
           <span className="internship-access-label">
-            <span>â—</span> STUDENT ACCESS
+            <ShieldCheck size={14} aria-hidden="true" /> STUDENT ACCESS
           </span>
         </div>
 
         <div className="internship-hero-art" aria-hidden="true">
           <span className="hero-circle"></span>
-          <span className="hero-briefcase">â–£</span>
-          <span className="hero-spark">âœ¦</span>
+          <div className="hero-briefcase">
+            <BriefcaseBusiness size={58} aria-hidden="true" />
+          </div>
+          <Sparkles className="hero-spark" aria-hidden="true" />
         </div>
       </section>
 
@@ -210,34 +215,34 @@ function InternshipBrowsing() {
 
         <article className="internship-stat-card">
           <div className="internship-stat-icon blue">
-            <span>â–£</span>
+            <BriefcaseBusiness size={22} aria-hidden="true" />
           </div>
 
           <div>
             <p>Available Internships</p>
-            <h2>{loading ? "â€”" : internships.length}</h2>
+            <h2>{loading ? "..." : internships.length}</h2>
           </div>
         </article>
 
         <article className="internship-stat-card">
           <div className="internship-stat-icon purple">
-            <span>â–±</span>
+            <Layers size={22} aria-hidden="true" />
           </div>
 
           <div>
             <p>Career Categories</p>
-            <h2>{loading ? "â€”" : categoryCount}</h2>
+            <h2>{loading ? "..." : categoryCount}</h2>
           </div>
         </article>
 
         <article className="internship-stat-card">
           <div className="internship-stat-icon orange">
-            <span>â–£</span>
+            <FlaskConical size={22} aria-hidden="true" />
           </div>
 
           <div>
             <p>Demo Opportunities</p>
-            <h2>{loading ? "â€”" : demoCount}</h2>
+            <h2>{loading ? "..." : demoCount}</h2>
           </div>
         </article>
 
@@ -248,12 +253,12 @@ function InternshipBrowsing() {
 
         <div className="internship-panel-heading">
           <div className="internship-heading-title">
-            <span className="heading-diamond">â—†</span>
+            <Sparkles className="heading-diamond" size={18} aria-hidden="true" />
 
             <div>
-              <h2>Browse Internship Opportunities</h2>
+              <h2>{mode === "matching" ? "Compare Your Technical Skills" : "Browse Internship Opportunities"}</h2>
               <p>
-                Explore published opportunities for your career journey.
+                {mode === "matching" ? "Select a published internship to identify your matched and missing technical skills." : "Explore published opportunities for your career journey."}
               </p>
             </div>
           </div>
@@ -267,7 +272,7 @@ function InternshipBrowsing() {
         <div className="internship-filters">
 
           <div className="internship-search-box">
-            <span aria-hidden="true">âŒ•</span>
+            <Search size={18} aria-hidden="true" />
 
             <input
               type="search"
@@ -313,7 +318,7 @@ function InternshipBrowsing() {
         {/* ERROR */}
         {!loading && error && (
           <div className="internship-state internship-error" role="alert">
-            <div className="internship-state-icon">!</div>
+            <div className="internship-state-icon"><BriefcaseBusiness size={28} aria-hidden="true" /></div>
             <h3>Unable to load internships</h3>
             <p>{error}</p>
 
@@ -326,7 +331,7 @@ function InternshipBrowsing() {
         {/* EMPTY DATABASE */}
         {!loading && !error && internships.length === 0 && (
           <div className="internship-state">
-            <div className="internship-state-icon">â–£</div>
+            <div className="internship-state-icon"><BriefcaseBusiness size={28} aria-hidden="true" /></div>
             <h3>No published internships available</h3>
             <p>
               There are currently no published internship opportunities.
@@ -341,7 +346,7 @@ function InternshipBrowsing() {
           internships.length > 0 &&
           filteredInternships.length === 0 && (
             <div className="internship-state">
-              <div className="internship-state-icon">âŒ•</div>
+              <div className="internship-state-icon"><CircleHelp size={28} aria-hidden="true" /></div>
               <h3>No matching internships found</h3>
               <p>
                 Try another search term or select a different category.
@@ -368,7 +373,7 @@ function InternshipBrowsing() {
 
                 <div className="internship-card-company">
                   <div className="internship-company-icon">
-                    â–£
+                    <Building2 size={24} aria-hidden="true" />
                   </div>
 
                   <div className="internship-company-info">
@@ -379,7 +384,7 @@ function InternshipBrowsing() {
                     </p>
 
                     <div className="internship-category-name">
-                      <span>â—‡</span>
+                      <Tag size={14} aria-hidden="true" />
                       {item.career_paths?.name || "Category not specified"}
                     </div>
                   </div>
@@ -407,21 +412,21 @@ function InternshipBrowsing() {
 
                   {item.listing_type === "Demo" && (
                     <p className="internship-notice">
-                      <span>â“˜</span>
-                      Academic demonstration data â€” not a genuine vacancy.
+                      <Info size={14} aria-hidden="true" />
+                      Academic demonstration data - not a genuine vacancy.
                     </p>
                   )}
 
                   {item.listing_type === "Historical" && (
                     <p className="internship-notice">
-                      <span>â“˜</span>
-                      Historical reference â€” not a confirmed current vacancy.
+                      <Info size={14} aria-hidden="true" />
+                      Historical reference - not a confirmed current vacancy.
                     </p>
                   )}
 
                   {item.listing_type === "Real" && (
                     <p className="internship-notice real-notice">
-                      <span>â“˜</span>
+                      <Info size={14} aria-hidden="true" />
                       Published internship opportunity.
                     </p>
                   )}
@@ -431,10 +436,18 @@ function InternshipBrowsing() {
                 <div className="internship-card-action">
                   <button
                     type="button"
+                    className="view-details-button"
                     onClick={() => handleViewDetails(item)}
                   >
                     View Details
-                    <span aria-hidden="true">â€º</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="skill-analysis-button"
+                    onClick={() => openSkillGap(item)}
+                  >
+                    Analyze Skills
                   </button>
                 </div>
 
@@ -466,7 +479,7 @@ function InternshipBrowsing() {
                   setSkillGapError("");
                 }}
               >
-                ×
+                {"\u00D7"}
               </button>
             </div>
 
@@ -518,7 +531,7 @@ function InternshipBrowsing() {
                         <ul>
                           {skillGap.matched.map((skill) => (
                             <li key={skill.id}>
-                              <span aria-hidden="true">✓</span>
+                              <span aria-hidden="true">{"\u2713"}</span>
                               <div>
                                 <strong>{skill.name}</strong>
                                 {skill.category && <small>{skill.category}</small>}
@@ -574,7 +587,7 @@ function InternshipBrowsing() {
         {/* INFORMATION NOTE */}
         {!loading && !error && internships.length > 0 && (
           <div className="internship-info-note">
-            <span>â“˜</span>
+            <Info size={14} aria-hidden="true" />
             Only published opportunities are shown.
           </div>
         )}

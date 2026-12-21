@@ -166,7 +166,7 @@ async function openSkillGapPage(
   ).toBeVisible();
 
   await page.getByRole("button", {
-    name: /View Details/i,
+    name: /Analyze Skills/i,
   }).first().click();
 
   await expect(
