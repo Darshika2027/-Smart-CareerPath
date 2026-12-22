@@ -85,7 +85,7 @@ function App() {
     };
   }, []);
 
-    // CHECK AUTHENTICATED USER ROLE
+  // CHECK AUTHENTICATED USER ROLE
   useEffect(() => {
     if (!authReady || !session) return;
 
@@ -365,25 +365,38 @@ function App() {
     setMessage("");
     setCurrentScreen("register");
   }
-// SCP-26 Access Denied UI Preview (development only)
-const isAccessDeniedPreview =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get("preview") ===
+  // SCP-17 Internship UI Preview (development only)
+  const isInternshipsPreview =
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get("preview") ===
+    "internships";
+
+  if (isInternshipsPreview) {
+    return (
+      <React.Suspense fallback={<div>Loading internships...</div>}>
+        <InternshipBrowsing />
+      </React.Suspense>
+    );
+  }
+  // SCP-26 Access Denied UI Preview (development only)
+  const isAccessDeniedPreview =
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get("preview") ===
     "access-denied";
 
-if (isAccessDeniedPreview) {
-  return (
-    <AccessDenied
-      onBackToDashboard={() => {
-        window.location.href = "/";
-      }}
-      onBackToInternships={() => {
-        window.location.href = "/?preview=internships";
-      }}
-      onLogout={handleLogout}
-    />
-  );
-}
+  if (isAccessDeniedPreview) {
+    return (
+      <AccessDenied
+        onBackToDashboard={() => {
+          window.location.href = "/";
+        }}
+        onBackToInternships={() => {
+          window.location.href = "/?preview=internships";
+        }}
+        onLogout={handleLogout}
+      />
+    );
+  }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
   }
@@ -856,8 +869,10 @@ if (isAccessDeniedPreview) {
 
         {/* FOOTER */}
         <footer className="page-footer">
-          Ãƒâ€šÃ‚Â© 2026 Smart CareerPath.{" "}
-          <strong>Learn ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Improve ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Grow</strong>
+          {"\u00A9"} 2026 Smart CareerPath.{" "}
+          <strong>
+            Learn {"\u2022"} Improve {"\u2022"} Grow
+          </strong>
         </footer>
       </section>
     </main>

@@ -443,3 +443,42 @@ test.describe("SCP-16 Internship Skill Matching", () => {
   });
 
 });
+test("TC29 - Switch between skill coverage and skill gap analysis", async ({ page }) => {
+  await setupStudent(page);
+
+  const coverageButton = page.getByRole("button", {
+    name: "Skill Coverage",
+    exact: true,
+  });
+
+  const gapButton = page.getByRole("button", {
+    name: "Matched & Missing Skills",
+    exact: true,
+  });
+
+  await expect(coverageButton).toBeVisible();
+  await expect(gapButton).toBeVisible();
+
+  await expect(coverageButton).toHaveAttribute("aria-pressed", "true");
+  await expect(score(page)).toHaveText("67%");
+
+  await gapButton.click();
+
+  await expect(gapButton).toHaveAttribute("aria-pressed", "true");
+  await expect(coverageButton).toHaveAttribute("aria-pressed", "false");
+
+  await expect(
+    page.getByRole("heading", {
+      name: "Compare Your Technical Skills",
+      exact: true,
+    })
+  ).toBeVisible();
+
+  await expect(score(page)).toHaveCount(0);
+
+  await coverageButton.click();
+
+  await expect(coverageButton).toHaveAttribute("aria-pressed", "true");
+  await expect(gapButton).toHaveAttribute("aria-pressed", "false");
+  await expect(score(page)).toHaveText("67%");
+});
