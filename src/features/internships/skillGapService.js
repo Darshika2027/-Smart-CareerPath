@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabaseClient.js";
+import { calculateMatchingScore } from "../../utils/matchingAlgorithm.js";
 
 /**
  * Read-only comparison of the authenticated student's saved skills
@@ -110,18 +111,19 @@ export async function getSkillGapForInternship(internshipId) {
     (studentSkillsResult.data ?? []).map((row) => String(row.skill_id))
   );
 
-  const matched = [];
-  const missing = [];
+  // Reuse the verified SCP-16 matching algorithm.
+  const comparison = calculateMatchingScore(
+    [...studentSkillIds],
+    requiredIds
+  );
 
-  for (const skillId of requiredIds) {
-    const skill = skillById.get(skillId);
+  const matched = comparison.matchedSkillIds.map(
+    (id) => skillById.get(id)
+  );
 
-    if (studentSkillIds.has(skillId)) {
-      matched.push(skill);
-    } else {
-      missing.push(skill);
-    }
-  }
+  const missing = comparison.missingSkillIds.map(
+    (id) => skillById.get(id)
+  );
 
   return {
     internship,

@@ -4,6 +4,8 @@ import { supabase } from "../lib/supabaseClient";
 import TechnicalSkills from "./TechnicalSkills";
 import "../styles/StudentProfile.css";
 import InternshipBrowsing from "../InternshipBrowsing";
+import SkillMatching from "../features/matching/SkillMatching";
+import CareerGoal from "../components/CareerGoal";
 // ========================================
 // SIDEBAR SVG ICON COMPONENT
 // ========================================
@@ -124,6 +126,7 @@ function StudentProfile({ onLogout }) {
   const [isUploading, setIsUploading] = useState(false);
 
   const [activeNav, setActiveNav] = useState("My Profile");
+  const [matchingTab, setMatchingTab] = useState("coverage");
   const [searchQuery, setSearchQuery] = useState("");
   const [profilePicture, setProfilePicture] = useState(null);
 
@@ -656,14 +659,69 @@ function StudentProfile({ onLogout }) {
         {/* PROFILE CONTENT */}
 
         <div className="profile-container">
-  {activeNav === "Technical Skills" ? (
+  
+{activeNav === "Technical Skills" ? (
     <TechnicalSkills />
+  ) : activeNav === "Career Path" ? (
+    <CareerGoal embedded={true} />
   ) : activeNav === "Internships" ? (
     <InternshipBrowsing />
   ) : activeNav === "Skill Matching" ? (
-    <InternshipBrowsing mode="matching" />
+    <div>
+      <div
+        role="group"
+        aria-label="Skill matching views"
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "12px",
+          marginBottom: "20px"
+        }}
+      >
+        <button
+          type="button"
+          aria-pressed={matchingTab === "coverage"}
+          onClick={() => setMatchingTab("coverage")}
+          style={{
+            padding: "12px 20px",
+            borderRadius: "8px",
+            border: "1px solid #2563eb",
+            background: matchingTab === "coverage" ? "#2563eb" : "#ffffff",
+            color: matchingTab === "coverage" ? "#ffffff" : "#2563eb",
+            fontWeight: 600,
+            cursor: "pointer"
+          }}
+        >
+          Skill Coverage
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={matchingTab === "gap"}
+          onClick={() => setMatchingTab("gap")}
+          style={{
+            padding: "12px 20px",
+            borderRadius: "8px",
+            border: "1px solid #2563eb",
+            background: matchingTab === "gap" ? "#2563eb" : "#ffffff",
+            color: matchingTab === "gap" ? "#ffffff" : "#2563eb",
+            fontWeight: 600,
+            cursor: "pointer"
+          }}
+        >
+          Matched & Missing Skills
+        </button>
+      </div>
+
+      {matchingTab === "coverage" ? (
+        <SkillMatching />
+      ) : (
+        <InternshipBrowsing mode="matching" />
+      )}
+    </div>
   ) : (
     <>
+
 
           {/* PAGE HEADING WITH ICON */}
 
