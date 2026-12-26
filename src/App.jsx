@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import {
 import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
+import AdminSkills from "./pages/AdminSkills";
 const InternshipBrowsing = React.lazy(() => import("./InternshipBrowsing"));
 
 import "./App.css";
@@ -120,7 +121,7 @@ function App() {
 
         if (role === "admin" || role === "administrator") {
           if (isActive) {
-            setCurrentScreen("admin");
+            setCurrentScreen("admin-skills");
             setMessage("");
           }
           return;
@@ -396,6 +397,9 @@ function App() {
         onLogout={handleLogout}
       />
     );
+  }
+  if (currentScreen === "admin-skills") {
+    return <AdminSkills onLogout={handleLogout} />;
   }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;
@@ -880,4 +884,3 @@ function App() {
 }
 
 export default App;
-
