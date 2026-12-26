@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -10,19 +11,31 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
+  SearchX,
 } from "lucide-react";
 
-import { getPersonalizedRecommendations } from "../services/recommendationService";
+import {
+  getPersonalizedRecommendations,
+  searchPublishedInternships,
+} from "../services/recommendationService";
 
 import "../styles/RecommendedInternships.css";
 
-export default function RecommendedInternships() {
+export default function RecommendedInternships({ searchTerm = "" }) {
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // States for global internship search
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+
+  // Load personalized recommendations
   useEffect(() => {
+    let active = true;
+
     async function loadRecommendations() {
       try {
         setLoading(true);
@@ -30,24 +43,85 @@ export default function RecommendedInternships() {
 
         const result = await getPersonalizedRecommendations();
 
-        setRecommendations(result.recommendations || []);
-        setMessage(result.message || "");
+        if (active) {
+          setRecommendations(result.recommendations || []);
+          setMessage(result.message || "");
+        }
       } catch (err) {
-        setError(err.message || "Unable to load recommendations.");
+        if (active) {
+          setError(err.message || "Unable to load recommendations.");
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     loadRecommendations();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
+  // Search ALL published internships
+  useEffect(() => {
+    let active = true;
+
+    const search = searchTerm.trim();
+
+    if (!search) {
+      setSearchResults([]);
+      setSearchError("");
+      setSearchLoading(false);
+      return;
+    }
+
+    async function loadSearchResults() {
+      try {
+        setSearchLoading(true);
+        setSearchError("");
+
+        const results = await searchPublishedInternships(search);
+
+        if (active) {
+          setSearchResults(results);
+        }
+      } catch (err) {
+        if (active) {
+          setSearchError(
+            err.message || "Unable to search internships."
+          );
+        }
+      } finally {
+        if (active) {
+          setSearchLoading(false);
+        }
+      }
+    }
+
+    loadSearchResults();
+
+    return () => {
+      active = false;
+    };
+  }, [searchTerm]);
+
+  // Calculate best personalized skill match
   const validScores = recommendations
     .map((item) => item.matchScore)
     .filter((score) => score !== null);
 
   const bestMatch =
     validScores.length > 0 ? Math.max(...validScores) : null;
+
+  const isSearching = searchTerm.trim().length > 0;
+
+  // Display search results or personalized recommendations
+  const displayedInternships = isSearching
+    ? searchResults
+    : recommendations;
 
   return (
     <div className="recommendations-page">
@@ -122,7 +196,15 @@ export default function RecommendedInternships() {
 
           <div>
             <p>Career Goal</p>
-            <h3>{message.includes("Career Goal") ? "Not selected" : "Selected"}</h3>
+            <h3>
+              {loading
+                ? "Checking..."
+                : error
+                  ? "--"
+                  : message.includes("Career Goal")
+                    ? "Not selected"
+                    : "Selected"}
+            </h3>
           </div>
         </div>
 
@@ -152,18 +234,28 @@ export default function RecommendedInternships() {
       >
         <div className="section-heading">
           <div>
-            <h2>Internships For You</h2>
+            <h2>
+              {isSearching
+                ? "Search Results"
+                : "Internships For You"}
+            </h2>
+
             <p>
-              Opportunities selected according to your career goal
+              {isSearching
+                ? "Search across all published internships"
+                : "Opportunities selected according to your career goal"}
             </p>
           </div>
 
           <span className="sort-label">
-            Best Match First
+            {isSearching
+              ? "All Published Internships"
+              : "Best Match First"}
           </span>
         </div>
 
-        {loading && (
+        {/* Personalized Recommendations Loading */}
+        {!isSearching && loading && (
           <div className="empty-recommendations">
             <BriefcaseBusiness size={35} />
             <h3>Loading Recommendations...</h3>
@@ -171,7 +263,8 @@ export default function RecommendedInternships() {
           </div>
         )}
 
-        {!loading && error && (
+        {/* Personalized Recommendations Error */}
+        {!isSearching && !loading && error && (
           <div className="empty-recommendations">
             <AlertCircle size={35} color="#dc5454" />
             <h3>Unable to Load Recommendations</h3>
@@ -179,18 +272,24 @@ export default function RecommendedInternships() {
           </div>
         )}
 
-        {!loading && !error && message && (
-          <div className="empty-recommendations">
-            <Target size={35} color="#1681ec" />
-            <h3>{message}</h3>
-            <p>
-              Select your career goal to receive personalized
-              internship recommendations.
-            </p>
-          </div>
-        )}
+        {/* Career Goal Not Selected */}
+        {!isSearching &&
+          !loading &&
+          !error &&
+          message && (
+            <div className="empty-recommendations">
+              <Target size={35} color="#1681ec" />
+              <h3>{message}</h3>
+              <p>
+                Select your career goal to receive personalized
+                internship recommendations.
+              </p>
+            </div>
+          )}
 
-        {!loading &&
+        {/* No Personalized Recommendations */}
+        {!isSearching &&
+          !loading &&
           !error &&
           !message &&
           recommendations.length === 0 && (
@@ -204,15 +303,56 @@ export default function RecommendedInternships() {
             </div>
           )}
 
-        {!loading &&
-          !error &&
-          recommendations.map((internship) => {
+        {/* Search Loading */}
+        {isSearching && searchLoading && (
+          <div className="empty-recommendations">
+            <BriefcaseBusiness size={35} />
+            <h3>Searching Internships...</h3>
+            <p>
+              Searching all published internship opportunities.
+            </p>
+          </div>
+        )}
+
+        {/* Search Error */}
+        {isSearching && !searchLoading && searchError && (
+          <div className="empty-recommendations">
+            <AlertCircle size={35} color="#dc5454" />
+            <h3>Unable to Search Internships</h3>
+            <p>{searchError}</p>
+          </div>
+        )}
+
+        {/* No Search Results */}
+        {isSearching &&
+          !searchLoading &&
+          !searchError &&
+          searchResults.length === 0 && (
+            <div className="empty-recommendations">
+              <SearchX size={35} />
+              <h3>No Matching Internships Found</h3>
+              <p>
+                No published internships match "{searchTerm}".
+                Try another internship title, company or skill.
+              </p>
+            </div>
+          )}
+
+        {/* Internship Cards */}
+        {(!isSearching ||
+          (!searchLoading && !searchError)) &&
+          displayedInternships.map((internship) => {
             const requiredSkills =
               internship.internship_skills || [];
 
             const skillNames = requiredSkills
               .map((item) => item.skills?.name)
               .filter(Boolean);
+
+            const matchScore = internship.matchScore ?? null;
+
+            const matchLabel =
+              internship.matchLabel || "Search Result";
 
             return (
               <article
@@ -226,17 +366,14 @@ export default function RecommendedInternships() {
 
                   <div className="internship-title">
                     <h3>{internship.title}</h3>
-
-                    <p>
-                      {internship.company_name}
-                    </p>
+                    <p>{internship.company_name}</p>
                   </div>
 
                   <div className="match-score">
-                    <strong>
-                      {internship.matchLabel}
-                    </strong>
-                    <span>Skill Match</span>
+                    <strong>{matchLabel}</strong>
+                    <span>
+                      {isSearching ? "Search Result" : "Skill Match"}
+                    </span>
                   </div>
                 </div>
 
@@ -262,9 +399,9 @@ export default function RecommendedInternships() {
                     className="match-progress-fill"
                     style={{
                       width:
-                        internship.matchScore === null
+                        matchScore === null
                           ? "0%"
-                          : `${internship.matchScore}%`,
+                          : `${matchScore}%`,
                     }}
                   />
                 </div>
@@ -297,10 +434,6 @@ export default function RecommendedInternships() {
                     <ArrowRight size={16} />
                   </a>
                 )}
-
-                <p className="listing-type">
-                  {internship.listing_type}
-                </p>
               </article>
             );
           })}

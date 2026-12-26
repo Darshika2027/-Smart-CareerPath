@@ -1,19 +1,28 @@
+
 #root {
   width: 100%;
   min-height: 100vh;
   margin: 0;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 .app-layout {
   display: flex;
-  min-height: 100vh;
+  align-items: stretch;
   width: 100%;
+  min-height: 100vh;
   background: #f4f7fc;
+  overflow-x: hidden;
 }
 
 .main-content {
   flex: 1;
+  width: calc(100% - 260px);
   min-width: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
@@ -21,11 +30,18 @@
 .page-content {
   flex: 1;
   width: 100%;
+  min-width: 0;
+  padding: 0;
   overflow-x: hidden;
 }
 
 @media (max-width: 768px) {
   .app-layout {
     flex-direction: column;
+  }
+
+  .main-content {
+    width: 100%;
+    min-height: auto;
   }
 }
