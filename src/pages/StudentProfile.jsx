@@ -5,6 +5,7 @@ import TechnicalSkills from "./TechnicalSkills";
 import "../styles/StudentProfile.css";
 import InternshipBrowsing from "../InternshipBrowsing";
 import SkillMatching from "../features/matching/SkillMatching";
+import RecommendedInternships from "./RecommendedInternships";
 import CareerGoal from "../components/CareerGoal";
 // ========================================
 // SIDEBAR SVG ICON COMPONENT
@@ -711,13 +712,32 @@ function StudentProfile({ onLogout }) {
         >
           Matched & Missing Skills
         </button>
+
+        <button
+          type="button"
+          aria-pressed={matchingTab === "recommendations"}
+          onClick={() => setMatchingTab("recommendations")}
+          style={{
+            padding: "12px 20px",
+            borderRadius: "8px",
+            border: "1px solid #2563eb",
+            background: matchingTab === "recommendations" ? "#2563eb" : "#ffffff",
+            color: matchingTab === "recommendations" ? "#ffffff" : "#2563eb",
+            fontWeight: 600,
+            cursor: "pointer"
+          }}
+        >
+          Recommended Internships
+        </button>
       </div>
 
       {matchingTab === "coverage" ? (
         <SkillMatching />
-      ) : (
+      ) : matchingTab === "gap" ? (
         <InternshipBrowsing mode="matching" />
-      )}
+      ) : matchingTab === "recommendations" ? (
+        <RecommendedInternships searchTerm={searchQuery} />
+      ) : null}
     </div>
   ) : (
     <>

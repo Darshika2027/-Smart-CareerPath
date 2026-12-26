@@ -17,7 +17,7 @@ export function getInternshipRecommendations(
         internship.career_path_id === careerGoalId
     )
     .map((internship) => {
-      const requiredSkills = internship.required_skills || [];
+      const requiredSkills = [...new Set(internship.required_skills || [])];
 
       if (requiredSkills.length === 0) {
         return {
