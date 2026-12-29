@@ -7,101 +7,44 @@ import InternshipBrowsing from "../InternshipBrowsing";
 import SkillMatching from "../features/matching/SkillMatching";
 import RecommendedInternships from "./RecommendedInternships";
 import CareerGoal from "../components/CareerGoal";
+
+import {
+  House,
+  UserRound,
+  BriefcaseBusiness,
+  Building2,
+  Target,
+  BookOpen,
+  MapPin,
+  ShieldPlus,
+  Settings,
+  LogOut,
+} from "lucide-react";
+
 // ========================================
-// SIDEBAR SVG ICON COMPONENT
+// SIDEBAR ICON COMPONENT
 // ========================================
 
 function SidebarIcon({ name }) {
-  const commonProps = {
+  const iconStyle = {
     width: 21,
     height: 21,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
     strokeWidth: 2,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
   };
 
   const icons = {
-    home: (
-      <>
-        <path d="m3 10 9-7 9 7" />
-        <path d="M5 9v12h14V9" />
-        <path d="M9 21v-7h6v7" />
-      </>
-    ),
-
-    user: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-      </>
-    ),
-
-    briefcase: (
-      <>
-        <rect x="3" y="7" width="18" height="14" rx="2" />
-        <path d="M8 7V4h8v3" />
-        <path d="M3 12h18" />
-        <path d="M10 12v2h4v-2" />
-      </>
-    ),
-
-    building: (
-      <>
-        <rect x="4" y="3" width="16" height="18" rx="1" />
-        <path d="M9 21v-4h6v4" />
-        <path d="M8 7h1M15 7h1M8 11h1M15 11h1" />
-        <path d="M8 14h1M15 14h1" />
-      </>
-    ),
-
-    target: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="5" />
-        <circle cx="12" cy="12" r="1" />
-        <path d="m16 8 5-5" />
-        <path d="M17 3h4v4" />
-      </>
-    ),
-
-    book: (
-      <>
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" />
-        <path d="M4 5.5v15" />
-        <path d="M8 7h8M8 11h8" />
-      </>
-    ),
-
-    "map-pin": (
-      <>
-        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </>
-    ),
-
-    shield: (
-      <>
-        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-        <path d="m9 12 2 2 4-4" />
-      </>
-    ),
-
-    settings: (
-      <>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.3l-.1.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.8-.3l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.3-1.8l-.1-.1v-3.4l.2-.1a1.7 1.7 0 0 0 .3-1.8l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.3l.1-.1h3.4l.1.2a1.7 1.7 0 0 0 1.8.3l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .3 1.8l.1.1v3.4Z" />
-      </>
-    ),
+    home: <House {...iconStyle} />,
+    user: <UserRound {...iconStyle} />,
+    briefcase: <BriefcaseBusiness {...iconStyle} />,
+    building: <Building2 {...iconStyle} />,
+    target: <Target {...iconStyle} />,
+    book: <BookOpen {...iconStyle} />,
+    "map-pin": <MapPin {...iconStyle} />,
+    shield: <ShieldPlus {...iconStyle} />,
+    settings: <Settings {...iconStyle} />,
   };
 
-  return (
-    <svg {...commonProps} aria-hidden="true">
-      {icons[name]}
-    </svg>
-  );
+  return icons[name] || null;
 }
 
 // ========================================
@@ -138,7 +81,9 @@ function StudentProfile({ onLogout }) {
     "4": "4th Year",
   };
 
+  // ========================================
   // SIDEBAR ITEMS
+  // ========================================
 
   const sidebarItems = [
     { label: "Dashboard", icon: "home" },
@@ -218,14 +163,12 @@ function StudentProfile({ onLogout }) {
         }
 
         console.log("Student Profile Retrieved Successfully!");
-
       } catch (err) {
         console.error("Profile Retrieval Error:", err.message);
 
         setError(
           err.message || "Unable to retrieve student profile."
         );
-
       } finally {
         setIsLoading(false);
       }
@@ -243,8 +186,12 @@ function StudentProfile({ onLogout }) {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
+    // Allow only JPG and PNG files
+
+    const allowedTypes = ["image/jpeg", "image/png"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please select a JPG or PNG image.");
       e.target.value = "";
       return;
     }
@@ -258,6 +205,9 @@ function StudentProfile({ onLogout }) {
     setIsUploading(true);
     setError("");
     setMessage("");
+
+    let uploadedFilePath = null;
+    let profileUpdated = false;
 
     try {
       const {
@@ -273,15 +223,35 @@ function StudentProfile({ onLogout }) {
         );
       }
 
-      const fileExtension = file.name.split(".").pop();
-      const fileName = `${Date.now()}.${fileExtension}`;
-      const filePath = `${user.id}/${fileName}`;
+      // Get existing profile picture path
+
+      const { data: existingProfile, error: existingError } =
+        await supabase
+          .from("profiles")
+          .select("avatar_path")
+          .eq("id", user.id)
+          .single();
+
+      if (existingError) throw existingError;
+
+      const oldAvatarPath = existingProfile?.avatar_path || null;
+
+      // Create a unique file path
+
+      const fileExtension =
+        file.type === "image/png" ? "png" : "jpg";
+
+      const fileName = `${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2)}.${fileExtension}`;
+
+      uploadedFilePath = `${user.id}/${fileName}`;
 
       // Upload image to Supabase Storage
 
       const { error: uploadError } = await supabase.storage
         .from("profile-photos")
-        .upload(filePath, file, {
+        .upload(uploadedFilePath, file, {
           cacheControl: "3600",
           contentType: file.type,
           upsert: false,
@@ -289,33 +259,31 @@ function StudentProfile({ onLogout }) {
 
       if (uploadError) throw uploadError;
 
-      // Update avatar path in profiles table
-
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({
-          avatar_path: filePath,
-        })
-        .eq("id", user.id);
-
-      if (updateError) {
-        await supabase.storage
-          .from("profile-photos")
-          .remove([filePath]);
-
-        throw updateError;
-      }
-
-      // Generate signed URL
+      // Generate signed URL before updating database
 
       const {
         data: imageData,
         error: imageError,
       } = await supabase.storage
         .from("profile-photos")
-        .createSignedUrl(filePath, 3600);
+        .createSignedUrl(uploadedFilePath, 3600);
 
       if (imageError) throw imageError;
+
+      // Update avatar path in profiles table
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({
+          avatar_path: uploadedFilePath,
+        })
+        .eq("id", user.id);
+
+      if (updateError) throw updateError;
+
+      // Database update successful
+
+      profileUpdated = true;
 
       setProfilePicture(imageData.signedUrl);
 
@@ -323,16 +291,47 @@ function StudentProfile({ onLogout }) {
 
       console.log("Profile Picture Uploaded Successfully!");
 
+      // Remove previous photo only after successful update
+
+      if (
+        oldAvatarPath &&
+        oldAvatarPath !== uploadedFilePath
+      ) {
+        const { error: cleanupError } = await supabase.storage
+          .from("profile-photos")
+          .remove([oldAvatarPath]);
+
+        if (cleanupError) {
+          console.error(
+            "Old profile photo cleanup failed:",
+            cleanupError.message
+          );
+        }
+      }
     } catch (err) {
       console.error(
         "Profile Picture Upload Error:",
         err.message
       );
 
+      // Remove newly uploaded file only if DB update failed
+
+      if (uploadedFilePath && !profileUpdated) {
+        const { error: cleanupError } = await supabase.storage
+          .from("profile-photos")
+          .remove([uploadedFilePath]);
+
+        if (cleanupError) {
+          console.error(
+            "Uploaded photo cleanup failed:",
+            cleanupError.message
+          );
+        }
+      }
+
       setError(
         err.message || "Failed to upload profile picture."
       );
-
     } finally {
       setIsUploading(false);
       e.target.value = "";
@@ -350,7 +349,9 @@ function StudentProfile({ onLogout }) {
     setIsEditing(true);
   };
 
+  // ========================================
   // HANDLE INPUT CHANGES
+  // ========================================
 
   const handleChange = (e) => {
     setFormData({
@@ -419,14 +420,12 @@ function StudentProfile({ onLogout }) {
       setMessage("Profile updated successfully!");
 
       console.log("Profile Updated Successfully!");
-
     } catch (err) {
       console.error("Profile Update Error:", err.message);
 
       setError(
         err.message || "Failed to update profile."
       );
-
     } finally {
       setIsSaving(false);
     }
@@ -552,23 +551,11 @@ function StudentProfile({ onLogout }) {
           >
 
             <span className="sidebar-menu-icon">
-
-              <svg
-                width="21"
-                height="21"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M10 17l5-5-5-5" />
-                <path d="M15 12H3" />
-                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
-              </svg>
-
+              <LogOut
+                width={21}
+                height={21}
+                strokeWidth={2}
+              />
             </span>
 
             <span>Logout</span>
@@ -660,433 +647,469 @@ function StudentProfile({ onLogout }) {
         {/* PROFILE CONTENT */}
 
         <div className="profile-container">
-  
-{activeNav === "Technical Skills" ? (
-    <TechnicalSkills />
-  ) : activeNav === "Career Path" ? (
-    <CareerGoal embedded={true} />
-  ) : activeNav === "Internships" ? (
-    <InternshipBrowsing />
-  ) : activeNav === "Skill Matching" ? (
-    <div>
-      <div
-        role="group"
-        aria-label="Skill matching views"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "12px",
-          marginBottom: "20px"
-        }}
-      >
-        <button
-          type="button"
-          aria-pressed={matchingTab === "coverage"}
-          onClick={() => setMatchingTab("coverage")}
-          style={{
-            padding: "12px 20px",
-            borderRadius: "8px",
-            border: "1px solid #2563eb",
-            background: matchingTab === "coverage" ? "#2563eb" : "#ffffff",
-            color: matchingTab === "coverage" ? "#ffffff" : "#2563eb",
-            fontWeight: 600,
-            cursor: "pointer"
-          }}
-        >
-          Skill Coverage
-        </button>
 
-        <button
-          type="button"
-          aria-pressed={matchingTab === "gap"}
-          onClick={() => setMatchingTab("gap")}
-          style={{
-            padding: "12px 20px",
-            borderRadius: "8px",
-            border: "1px solid #2563eb",
-            background: matchingTab === "gap" ? "#2563eb" : "#ffffff",
-            color: matchingTab === "gap" ? "#ffffff" : "#2563eb",
-            fontWeight: 600,
-            cursor: "pointer"
-          }}
-        >
-          Matched & Missing Skills
-        </button>
+          {activeNav === "Technical Skills" ? (
 
-        <button
-          type="button"
-          aria-pressed={matchingTab === "recommendations"}
-          onClick={() => setMatchingTab("recommendations")}
-          style={{
-            padding: "12px 20px",
-            borderRadius: "8px",
-            border: "1px solid #2563eb",
-            background: matchingTab === "recommendations" ? "#2563eb" : "#ffffff",
-            color: matchingTab === "recommendations" ? "#ffffff" : "#2563eb",
-            fontWeight: 600,
-            cursor: "pointer"
-          }}
-        >
-          Recommended Internships
-        </button>
-      </div>
+            <TechnicalSkills />
 
-      {matchingTab === "coverage" ? (
-        <SkillMatching />
-      ) : matchingTab === "gap" ? (
-        <InternshipBrowsing mode="matching" />
-      ) : matchingTab === "recommendations" ? (
-        <RecommendedInternships searchTerm={searchQuery} />
-      ) : null}
-    </div>
-  ) : (
-    <>
+          ) : activeNav === "Career Path" ? (
 
+            <CareerGoal embedded={true} />
 
-          {/* PAGE HEADING WITH ICON */}
+          ) : activeNav === "Internships" ? (
 
-          <div className="page-heading">
+            <InternshipBrowsing />
 
-            <div className="page-title-row">
+          ) : activeNav === "Skill Matching" ? (
 
-              <div className="page-title-icon">
+            <div>
 
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              <div
+                role="group"
+                aria-label="Skill matching views"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                  marginBottom: "20px",
+                }}
+              >
+
+                <button
+                  type="button"
+                  aria-pressed={matchingTab === "coverage"}
+                  onClick={() => setMatchingTab("coverage")}
+                  style={{
+                    padding: "12px 20px",
+                    borderRadius: "8px",
+                    border: "1px solid #2563eb",
+                    background:
+                      matchingTab === "coverage"
+                        ? "#2563eb"
+                        : "#ffffff",
+                    color:
+                      matchingTab === "coverage"
+                        ? "#ffffff"
+                        : "#2563eb",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
                 >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                  Skill Coverage
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={matchingTab === "gap"}
+                  onClick={() => setMatchingTab("gap")}
+                  style={{
+                    padding: "12px 20px",
+                    borderRadius: "8px",
+                    border: "1px solid #2563eb",
+                    background:
+                      matchingTab === "gap"
+                        ? "#2563eb"
+                        : "#ffffff",
+                    color:
+                      matchingTab === "gap"
+                        ? "#ffffff"
+                        : "#2563eb",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Matched & Missing Skills
+                </button>
+
+                <button
+                  type="button"
+                  aria-pressed={matchingTab === "recommendations"}
+                  onClick={() =>
+                    setMatchingTab("recommendations")
+                  }
+                  style={{
+                    padding: "12px 20px",
+                    borderRadius: "8px",
+                    border: "1px solid #2563eb",
+                    background:
+                      matchingTab === "recommendations"
+                        ? "#2563eb"
+                        : "#ffffff",
+                    color:
+                      matchingTab === "recommendations"
+                        ? "#ffffff"
+                        : "#2563eb",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Recommended Internships
+                </button>
 
               </div>
 
-              <div>
+              {matchingTab === "coverage" ? (
 
-                <h1>My Profile</h1>
+                <SkillMatching />
 
-                <p>
-                  View and manage your personal and academic information.
-                </p>
+              ) : matchingTab === "gap" ? (
 
-              </div>
+                <InternshipBrowsing mode="matching" />
+
+              ) : matchingTab === "recommendations" ? (
+
+                <RecommendedInternships
+                  searchTerm={searchQuery}
+                />
+
+              ) : null}
 
             </div>
 
-          </div>
-
-          {/* LOADING MESSAGE */}
-
-          {isLoading && (
-
-            <div className="success-message">
-              Loading your profile...
-            </div>
-
-          )}
-
-          {!isLoading && (
+          ) : (
 
             <>
 
-              {/* ERROR MESSAGE */}
+              {/* PAGE HEADING */}
 
-              {error && (
+              <div className="page-heading">
 
-                <div className="error-message">
-                  {error}
-                </div>
+                <div className="page-title-row">
 
-              )}
+                  <div className="page-title-icon">
 
-              {/* STUDENT SUMMARY */}
-
-              <section className="student-summary">
-
-                <div className="student-avatar-wrapper">
-
-                  <div className="student-avatar">
-
-                    {profilePicture ? (
-
-                      <img
-                        src={profilePicture}
-                        alt="Student Profile"
-                      />
-
-                    ) : (
-
-                      profile.displayName.charAt(0).toUpperCase() || "S"
-
-                    )}
+                    <UserRound
+                      width={24}
+                      height={24}
+                      strokeWidth={2}
+                    />
 
                   </div>
-
-                  <div className="photo-upload-controls">
-
-                    <label
-                      htmlFor="profilePhoto"
-                      className="change-photo-button"
-                      style={{
-                        opacity: isUploading ? 0.6 : 1,
-                        pointerEvents: isUploading
-                          ? "none"
-                          : "auto",
-                      }}
-                    >
-
-                      {isUploading
-                        ? "Uploading..."
-                        : "📷 Change"}
-
-                    </label>
-
-                    <span className="photo-note">
-                      JPG/PNG · 5MB max
-                    </span>
-
-                  </div>
-
-                  <input
-                    type="file"
-                    id="profilePhoto"
-                    accept="image/png, image/jpeg, image/jpg"
-                    onChange={handlePhotoChange}
-                    disabled={isUploading}
-                    hidden
-                  />
-
-                </div>
-
-                <div className="student-summary-info">
-
-                  <h2>
-                    {profile.displayName || "Student Name"}
-                  </h2>
-
-                  <p>Student Account</p>
-
-                  <span className="active-status">
-
-                    <span className="status-dot"></span>
-
-                    Active Student
-
-                  </span>
-
-                </div>
-
-              </section>
-
-              {/* SUCCESS MESSAGE */}
-
-              {message && (
-
-                <div className="success-message">
-                  ✓ {message}
-                </div>
-
-              )}
-
-              {/* PERSONAL INFORMATION */}
-
-              <section className="profile-card">
-
-                <div className="section-heading">
 
                   <div>
 
-                    <h3>Personal Information</h3>
+                    <h1>My Profile</h1>
 
                     <p>
-                      Manage your personal and academic details.
+                      View and manage your personal and academic
+                      information.
                     </p>
 
                   </div>
 
-                  {!isEditing && (
+                </div>
 
-                    <button
-                      type="button"
-                      className="edit-button"
-                      onClick={handleEdit}
-                    >
-                      ✎ Edit Profile
-                    </button>
+              </div>
+
+              {/* LOADING MESSAGE */}
+
+              {isLoading && (
+
+                <div className="success-message">
+                  Loading your profile...
+                </div>
+
+              )}
+
+              {!isLoading && (
+
+                <>
+
+                  {/* ERROR MESSAGE */}
+
+                  {error && (
+
+                    <div className="error-message">
+                      {error}
+                    </div>
 
                   )}
 
-                </div>
+                  {/* STUDENT SUMMARY */}
 
-                {isEditing ? (
+                  <section className="student-summary">
 
-                  <form onSubmit={handleSave}>
+                    <div className="student-avatar-wrapper">
 
-                    <div className="profile-form-grid">
+                      <div className="student-avatar">
 
-                      <div className="form-group">
+                        {profilePicture ? (
 
-                        <label>
-                          Display Name <span>*</span>
-                        </label>
+                          <img
+                            src={profilePicture}
+                            alt="Student Profile"
+                          />
 
-                        <input
-                          type="text"
-                          name="displayName"
-                          value={formData.displayName}
-                          onChange={handleChange}
-                          placeholder="Enter your display name"
-                          required
-                        />
+                        ) : (
+
+                          profile.displayName.charAt(0).toUpperCase() || "S"
+
+                        )}
 
                       </div>
 
-                      <div className="form-group">
+                      <div className="photo-upload-controls">
 
-                        <label>Academic Year</label>
-
-                        <select
-                          name="academicYear"
-                          value={formData.academicYear}
-                          onChange={handleChange}
+                        <label
+                          htmlFor="profilePhoto"
+                          className="change-photo-button"
+                          style={{
+                            opacity: isUploading ? 0.6 : 1,
+                            pointerEvents: isUploading
+                              ? "none"
+                              : "auto",
+                          }}
                         >
 
-                          <option value="">
-                            Select Academic Year
-                          </option>
+                          {isUploading
+                            ? "Uploading..."
+                            : "📷 Change"}
 
-                          <option value="1">1st Year</option>
-                          <option value="2">2nd Year</option>
-                          <option value="3">3rd Year</option>
-                          <option value="4">4th Year</option>
+                        </label>
 
-                        </select>
+                        <span className="photo-note">
+                          JPG/PNG · 5MB max
+                        </span>
+
+                      </div>
+
+                      <input
+                        type="file"
+                        id="profilePhoto"
+                        accept="image/png, image/jpeg"
+                        onChange={handlePhotoChange}
+                        disabled={isUploading}
+                        hidden
+                      />
+
+                    </div>
+
+                    <div className="student-summary-info">
+
+                      <h2>
+                        {profile.displayName || "Student Name"}
+                      </h2>
+
+                      <p>Student Account</p>
+
+                      <span className="active-status">
+
+                        <span className="status-dot"></span>
+
+                        Active Student
+
+                      </span>
+
+                    </div>
+
+                  </section>
+
+                  {/* SUCCESS MESSAGE */}
+
+                  {message && (
+
+                    <div className="success-message">
+                      ✓ {message}
+                    </div>
+
+                  )}
+
+                  {/* PERSONAL INFORMATION */}
+
+                  <section className="profile-card">
+
+                    <div className="section-heading">
+
+                      <div>
+
+                        <h3>Personal Information</h3>
+
+                        <p>
+                          Manage your personal and academic details.
+                        </p>
+
+                      </div>
+
+                      {!isEditing && (
+
+                        <button
+                          type="button"
+                          className="edit-button"
+                          onClick={handleEdit}
+                        >
+                          ✎ Edit Profile
+                        </button>
+
+                      )}
+
+                    </div>
+
+                    {isEditing ? (
+
+                      <form onSubmit={handleSave}>
+
+                        <div className="profile-form-grid">
+
+                          <div className="form-group">
+
+                            <label>
+                              Display Name <span>*</span>
+                            </label>
+
+                            <input
+                              type="text"
+                              name="displayName"
+                              value={formData.displayName}
+                              onChange={handleChange}
+                              placeholder="Enter your display name"
+                              required
+                            />
+
+                          </div>
+
+                          <div className="form-group">
+
+                            <label>Academic Year</label>
+
+                            <select
+                              name="academicYear"
+                              value={formData.academicYear}
+                              onChange={handleChange}
+                            >
+
+                              <option value="">
+                                Select Academic Year
+                              </option>
+
+                              <option value="1">1st Year</option>
+                              <option value="2">2nd Year</option>
+                              <option value="3">3rd Year</option>
+                              <option value="4">4th Year</option>
+
+                            </select>
+
+                          </div>
+
+                        </div>
+
+                        <p className="form-note">
+                          * Required field
+                        </p>
+
+                        <div className="form-actions">
+
+                          <button
+                            type="submit"
+                            className="save-button"
+                            disabled={isSaving}
+                          >
+
+                            {isSaving
+                              ? "Saving..."
+                              : "Save Changes"}
+
+                          </button>
+
+                          <button
+                            type="button"
+                            className="cancel-button"
+                            onClick={handleCancel}
+                            disabled={isSaving}
+                          >
+                            Cancel
+                          </button>
+
+                        </div>
+
+                      </form>
+
+                    ) : (
+
+                      <div className="information-grid">
+
+                        <div className="information-item">
+
+                          <label>Display Name</label>
+
+                          <p>
+                            {profile.displayName || "Not added"}
+                          </p>
+
+                        </div>
+
+                        <div className="information-item">
+
+                          <label>Academic Year</label>
+
+                          <p>
+                            {academicYearLabels[profile.academicYear] ||
+                              "Not added"}
+                          </p>
+
+                        </div>
+
+                      </div>
+
+                    )}
+
+                  </section>
+
+                  {/* ACCOUNT INFORMATION */}
+
+                  <section className="profile-card">
+
+                    <div className="section-heading">
+
+                      <div>
+
+                        <h3>Account Information</h3>
+
+                        <p>
+                          Your registered student account details.
+                        </p>
 
                       </div>
 
                     </div>
 
-                    <p className="form-note">
-                      * Required field
-                    </p>
+                    <div className="information-grid">
 
-                    <div className="form-actions">
+                      <div className="information-item">
 
-                      <button
-                        type="submit"
-                        className="save-button"
-                        disabled={isSaving}
-                      >
+                        <label>Student ID</label>
 
-                        {isSaving
-                          ? "Saving..."
-                          : "Save Changes"}
+                        <p>{profile.studentId}</p>
 
-                      </button>
+                      </div>
 
-                      <button
-                        type="button"
-                        className="cancel-button"
-                        onClick={handleCancel}
-                        disabled={isSaving}
-                      >
-                        Cancel
-                      </button>
+                      <div className="information-item">
+
+                        <label>Email Address</label>
+
+                        <p>
+                          {profile.email || "Not available"}
+                        </p>
+
+                      </div>
 
                     </div>
 
-                  </form>
+                  </section>
 
-                ) : (
+                  {/* PAGE FOOTER */}
 
-                  <div className="information-grid">
+                  <footer className="profile-footer">
+                    Smart CareerPath | Build your future.
+                  </footer>
 
-                    <div className="information-item">
+                </>
 
-                      <label>Display Name</label>
-
-                      <p>
-                        {profile.displayName || "Not added"}
-                      </p>
-
-                    </div>
-
-                    <div className="information-item">
-
-                      <label>Academic Year</label>
-
-                      <p>
-                        {academicYearLabels[profile.academicYear] ||
-                          "Not added"}
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                )}
-
-              </section>
-
-              {/* ACCOUNT INFORMATION */}
-
-              <section className="profile-card">
-
-                <div className="section-heading">
-
-                  <div>
-
-                    <h3>Account Information</h3>
-
-                    <p>
-                      Your registered student account details.
-                    </p>
-
-                  </div>
-
-                </div>
-
-                <div className="information-grid">
-
-                  <div className="information-item">
-
-                    <label>Student ID</label>
-
-                    <p>{profile.studentId}</p>
-
-                  </div>
-
-                  <div className="information-item">
-
-                    <label>Email Address</label>
-
-                    <p>
-                      {profile.email || "Not available"}
-                    </p>
-
-                  </div>
-
-                </div>
-
-              </section>
-
-              {/* PAGE FOOTER */}
-
-              <footer className="profile-footer">
-                Smart CareerPath | Build your future.
-              </footer>
+              )}
 
             </>
 
           )}
 
-            </>
-          )}
         </div>
 
       </main>
