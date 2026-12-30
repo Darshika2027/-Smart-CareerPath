@@ -21,6 +21,7 @@ import { supabase } from "./lib/supabaseClient";
 import Registration from "./Registration";
 import StudentProfile from "./pages/StudentProfile";
 import AdminSkills from "./pages/AdminSkills";
+const InternshipManagement = React.lazy(() => import("./features/internships/InternshipManagement"));
 const InternshipBrowsing = React.lazy(() => import("./InternshipBrowsing"));
 
 import "./App.css";
@@ -36,6 +37,7 @@ function App() {
   const [rememberMe, setRememberMe] = useState(false);
 
   const [currentScreen, setCurrentScreen] = useState("login");
+  const [adminSection, setAdminSection] = useState("skills");
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -55,6 +57,7 @@ function App() {
         setAuthReady(true);
 
         if (event === "SIGNED_OUT") {
+          setAdminSection("skills");
           setCurrentScreen("login");
         }
 
@@ -399,7 +402,19 @@ function App() {
     );
   }
   if (currentScreen === "admin-skills") {
-    return <AdminSkills onLogout={handleLogout} />;
+    return adminSection === "internships" ? (
+      <React.Suspense fallback={<div>Loading internship management...</div>}>
+        <InternshipManagement
+          onLogout={handleLogout}
+          onOpenSkills={() => setAdminSection("skills")}
+        />
+      </React.Suspense>
+    ) : (
+      <AdminSkills
+        onLogout={handleLogout}
+        onOpenInternships={() => setAdminSection("internships")}
+      />
+    );
   }
   if (currentScreen === "profile") {
     return <StudentProfile onLogout={handleLogout} />;

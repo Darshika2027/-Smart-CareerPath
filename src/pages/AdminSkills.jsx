@@ -21,7 +21,7 @@ import {
 import { supabase } from "../lib/supabaseClient";
 import "../styles/AdminSkills.css";
 
-function AdminSkills({ onLogout }) {
+function AdminSkills({ onLogout, onOpenInternships }) {
   const [search, setSearch] = useState("");
   const [skills, setSkills] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -348,7 +348,7 @@ function AdminSkills({ onLogout }) {
             </button>
 
             <button
-              type="button"
+              type="button" onClick={onOpenInternships}
               className="admin-nav-item"
             >
               <span className="admin-nav-icon">
