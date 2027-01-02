@@ -14,6 +14,7 @@ import {
   Users,
   BriefcaseBusiness,
   BookOpen,
+  Map as MapIcon,
   ChartNoAxesCombined,
   Settings,
 } from "lucide-react";
@@ -21,7 +22,7 @@ import {
 import { supabase } from "../lib/supabaseClient";
 import "../styles/AdminSkills.css";
 
-function AdminSkills({ onLogout, onOpenInternships }) {
+function AdminSkills({ onLogout, onOpenInternships, onOpenRoadmaps }) {
   const [search, setSearch] = useState("");
   const [skills, setSkills] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -355,6 +356,17 @@ function AdminSkills({ onLogout, onOpenInternships }) {
                 <BriefcaseBusiness size={21} />
               </span>
               <span>Internships</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenRoadmaps}
+              className="admin-nav-item"
+            >
+              <span className="admin-nav-icon">
+                <MapIcon size={21} />
+              </span>
+              <span>Career Roadmaps</span>
             </button>
 
             <button
