@@ -23,6 +23,7 @@ import StudentProfile from "./pages/StudentProfile";
 import AdminSkills from "./pages/AdminSkills";
 const InternshipManagement = React.lazy(() => import("./features/internships/InternshipManagement"));
 const InternshipBrowsing = React.lazy(() => import("./InternshipBrowsing"));
+const RoadmapManagement = React.lazy(() => import("./features/roadmaps/RoadmapManagement"));
 
 import "./App.css";
 import AccessDenied from "./pages/AccessDenied";
@@ -402,17 +403,30 @@ function App() {
     );
   }
   if (currentScreen === "admin-skills") {
+    if (adminSection === "roadmaps") {
+      return (
+        <React.Suspense fallback={<div>Loading career roadmaps...</div>}>
+          <RoadmapManagement
+            onLogout={handleLogout}
+            onOpenSkills={() => setAdminSection("skills")}
+            onOpenInternships={() => setAdminSection("internships")}
+          />
+        </React.Suspense>
+      );
+    }
     return adminSection === "internships" ? (
       <React.Suspense fallback={<div>Loading internship management...</div>}>
         <InternshipManagement
           onLogout={handleLogout}
           onOpenSkills={() => setAdminSection("skills")}
+          onOpenRoadmaps={() => setAdminSection("roadmaps")}
         />
       </React.Suspense>
     ) : (
       <AdminSkills
         onLogout={handleLogout}
         onOpenInternships={() => setAdminSection("internships")}
+        onOpenRoadmaps={() => setAdminSection("roadmaps")}
       />
     );
   }

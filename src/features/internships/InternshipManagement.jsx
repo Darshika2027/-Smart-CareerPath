@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Map as MapIcon,
   Plus,
   RefreshCw,
   Search,
@@ -63,7 +64,7 @@ function TypeBadge({ value }) {
   return <span className={`scp-badge type-${String(value || 'demo').toLowerCase()}`}>{value || 'Demo'}</span>;
 }
 
-export default function InternshipManagement({ onLogout, onOpenSkills }) {
+export default function InternshipManagement({ onLogout, onOpenSkills, onOpenRoadmaps }) {
   const [records, setRecords] = useState([]);
   const [careerPaths, setCareerPaths] = useState([]);
   const [skills, setSkills] = useState([]);
@@ -191,6 +192,7 @@ export default function InternshipManagement({ onLogout, onOpenSkills }) {
           <button type="button" className="active"><BriefcaseBusiness size={19} />Internship Management</button>
           <button type="button"><GraduationCap size={19} />Career Categories</button>
           <button type="button" onClick={onOpenSkills}><Target size={19} />Skills Management</button>
+          <button type="button" onClick={onOpenRoadmaps}><MapIcon size={19} />Career Roadmaps</button>
           <button type="button"><BarChart3 size={19} />Reports &amp; Analytics</button>
           <button type="button"><Settings size={19} />Settings</button>
         </nav>
